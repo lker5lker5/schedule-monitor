@@ -1,11 +1,11 @@
-/* customSchedule data — generated 2026-11-30T08:00:42.237Z */
+/* customSchedule data — generated 2026-11-30T08:03:55.449Z */
 window.PROJECT_DATA = {
   "meta": {
     "projectId": "deep-earth-ai-pilot",
     "title": "深地科学与人工智能中试基地建设任务分解表",
     "logo": "assets/logo.jpg",
-    "updatedAt": "2026-11-30T08:00:42.236Z",
-    "version": 4,
+    "updatedAt": "2026-11-30T08:03:55.449Z",
+    "version": 5,
     "publishNote": "从 Excel 初始导入",
     "phaseOrder": [
       "项目管理流程",
@@ -95,8 +95,8 @@ window.PROJECT_DATA = {
         "院数字化工作专班"
       ],
       "owners": [],
-      "start": "2026-11-27",
-      "end": "2026-12-04",
+      "start": "2026-12-04",
+      "end": "2026-12-12",
       "progress": 0,
       "phase": "项目管理流程",
       "note": ""

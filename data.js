@@ -1,11 +1,11 @@
-/* customSchedule data — generated 2026-11-30T08:03:55.449Z */
+/* customSchedule data — generated 2026-12-02T08:27:42.779Z */
 window.PROJECT_DATA = {
   "meta": {
     "projectId": "deep-earth-ai-pilot",
     "title": "深地科学与人工智能中试基地建设任务分解表",
     "logo": "assets/logo.jpg",
-    "updatedAt": "2026-11-30T08:03:55.449Z",
-    "version": 5,
+    "updatedAt": "2026-12-02T08:27:42.779Z",
+    "version": 2,
     "publishNote": "从 Excel 初始导入",
     "phaseOrder": [
       "项目管理流程",
@@ -82,7 +82,7 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-11-30",
       "end": "2026-12-04",
-      "progress": 0,
+      "progress": 50,
       "phase": "项目管理流程",
       "note": ""
     },
@@ -95,9 +95,9 @@ window.PROJECT_DATA = {
         "院数字化工作专班"
       ],
       "owners": [],
-      "start": "2026-12-04",
-      "end": "2026-12-12",
-      "progress": 0,
+      "start": "2026-11-27",
+      "end": "2026-12-04",
+      "progress": 25,
       "phase": "项目管理流程",
       "note": ""
     },
@@ -363,7 +363,7 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-11-06",
       "end": "2027-03-05",
-      "progress": 15,
+      "progress": 0,
       "phase": "主体功能建设",
       "note": ""
     },
@@ -378,7 +378,7 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-11-06",
       "end": "2027-03-05",
-      "progress": 40,
+      "progress": 60,
       "phase": "主体功能建设",
       "note": ""
     },
@@ -393,7 +393,7 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-11-06",
       "end": "2027-03-05",
-      "progress": 20,
+      "progress": 0,
       "phase": "主体功能建设",
       "note": ""
     },
@@ -407,7 +407,7 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-11-06",
       "end": "2027-03-12",
-      "progress": 25,
+      "progress": 60,
       "phase": "主体功能建设",
       "note": ""
     },

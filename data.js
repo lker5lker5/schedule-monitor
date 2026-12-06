@@ -1,11 +1,11 @@
-/* customSchedule data — generated 2026-12-02T08:27:42.779Z */
+/* customSchedule data — generated 2026-12-06T13:25:42.008Z */
 window.PROJECT_DATA = {
   "meta": {
     "projectId": "deep-earth-ai-pilot",
     "title": "深地科学与人工智能中试基地建设任务分解表",
     "logo": "assets/logo.jpg",
-    "updatedAt": "2026-12-02T08:27:42.779Z",
-    "version": 2,
+    "updatedAt": "2026-12-06T13:25:42.008Z",
+    "version": 4,
     "publishNote": "从 Excel 初始导入",
     "phaseOrder": [
       "项目管理流程",
@@ -64,7 +64,7 @@ window.PROJECT_DATA = {
       "end": "2026-11-27",
       "progress": 100,
       "phase": "项目管理流程",
-      "note": ""
+      "note": "11.27科研（含审价）完成；12.3完成可研修改"
     },
     {
       "id": "t_5",
@@ -82,9 +82,9 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-11-30",
       "end": "2026-12-04",
-      "progress": 50,
+      "progress": 80,
       "phase": "项目管理流程",
-      "note": ""
+      "note": "12月3日已完成钱塘院上会"
     },
     {
       "id": "t_6",
@@ -97,7 +97,7 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-11-27",
       "end": "2026-12-04",
-      "progress": 25,
+      "progress": 30,
       "phase": "项目管理流程",
       "note": ""
     },
@@ -363,7 +363,7 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-11-06",
       "end": "2027-03-05",
-      "progress": 0,
+      "progress": 15,
       "phase": "主体功能建设",
       "note": ""
     },
@@ -378,7 +378,7 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-11-06",
       "end": "2027-03-05",
-      "progress": 60,
+      "progress": 40,
       "phase": "主体功能建设",
       "note": ""
     },
@@ -393,7 +393,7 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-11-06",
       "end": "2027-03-05",
-      "progress": 0,
+      "progress": 20,
       "phase": "主体功能建设",
       "note": ""
     },
@@ -407,7 +407,7 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-11-06",
       "end": "2027-03-12",
-      "progress": 60,
+      "progress": 25,
       "phase": "主体功能建设",
       "note": ""
     },

@@ -1,11 +1,11 @@
-/* customSchedule data — generated 2026-12-06T13:25:42.008Z */
+/* customSchedule data — generated 2026-12-09T03:53:50.279Z */
 window.PROJECT_DATA = {
   "meta": {
     "projectId": "deep-earth-ai-pilot",
     "title": "深地科学与人工智能中试基地建设任务分解表",
     "logo": "assets/logo.jpg",
-    "updatedAt": "2026-12-06T13:25:42.008Z",
-    "version": 4,
+    "updatedAt": "2026-12-09T03:53:50.278Z",
+    "version": 5,
     "publishNote": "从 Excel 初始导入",
     "phaseOrder": [
       "项目管理流程",
@@ -40,7 +40,10 @@ window.PROJECT_DATA = {
         "地灾防治所",
         "城市所"
       ],
-      "owners": [],
+      "owners": [
+        "朱hm",
+        "卢ke"
+      ],
       "start": "2026-11-06",
       "end": "2026-11-18",
       "progress": 100,
@@ -59,7 +62,12 @@ window.PROJECT_DATA = {
         "城市所",
         "钱塘科技公司"
       ],
-      "owners": [],
+      "owners": [
+        "卢ke",
+        "楼py",
+        "朱hm",
+        "黄l"
+      ],
       "start": "2026-11-19",
       "end": "2026-11-27",
       "progress": 100,
@@ -79,12 +87,16 @@ window.PROJECT_DATA = {
         "钱塘科技公司",
         "钱塘院"
       ],
-      "owners": [],
+      "owners": [
+        "朱hm",
+        "黄l",
+        "卢ke"
+      ],
       "start": "2026-11-30",
       "end": "2026-12-04",
-      "progress": 80,
+      "progress": 100,
       "phase": "项目管理流程",
-      "note": "12月3日已完成钱塘院上会"
+      "note": "12月3日已完成钱塘院上会，12月8日完成院党委会上会"
     },
     {
       "id": "t_6",
@@ -94,7 +106,9 @@ window.PROJECT_DATA = {
         "科教处",
         "院数字化工作专班"
       ],
-      "owners": [],
+      "owners": [
+        "黄l"
+      ],
       "start": "2026-11-27",
       "end": "2026-12-04",
       "progress": 30,
@@ -130,7 +144,7 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2026-12-04",
       "end": "2026-12-18",
-      "progress": 0,
+      "progress": 10,
       "phase": "项目管理流程",
       "note": ""
     },
@@ -236,9 +250,9 @@ window.PROJECT_DATA = {
       "owners": [],
       "start": "2027-01-08",
       "end": "2027-03-20",
-      "progress": 0,
+      "progress": 10,
       "phase": "主体功能建设",
-      "note": ""
+      "note": "26年11月30日，GeoHub概念原型设计完成"
     },
     {
       "id": "t_16",
@@ -345,7 +359,10 @@ window.PROJECT_DATA = {
       "departments": [
         "院数字化工作专班"
       ],
-      "owners": [],
+      "owners": [
+        "陈yk",
+        "卢ke"
+      ],
       "start": "2026-11-06",
       "end": "2027-02-04",
       "progress": 25,

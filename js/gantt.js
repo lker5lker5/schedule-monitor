@@ -267,42 +267,51 @@
       dates.appendChild(CS.statusBadge('late'));
     }
 
-    var name = h('div', { class: 'gc g-name' + (state.admin ? ' has-actions' : '') }, nameText, dates);
-    if (state.admin) {
-      var ordered = state.data.tasks.slice().sort(function (a, b) { return a.seq - b.seq; });
-      var idx = -1;
-      for (var oi = 0; oi < ordered.length; oi++) {
-        if (ordered[oi].id === task.id) { idx = oi; break; }
-      }
-      var prevTask = idx > 0 ? ordered[idx - 1] : null;
-      var nextTask = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : null;
+    var canEdit = CS.canEditTask(task);
+    var isSuper = CS.isSuperAdmin();
+    var showActions = state.admin && (isSuper || canEdit);
+    var name = h('div', { class: 'gc g-name' + (showActions ? ' has-actions' : '') }, nameText, dates);
+    if (showActions) {
+      var actions = h('div', { class: 'row-actions' });
 
-      var actions = h('div', { class: 'row-actions' },
-        h('button', {
+      if (isSuper) {
+        var ordered = state.data.tasks.slice().sort(function (a, b) { return a.seq - b.seq; });
+        var idx = -1;
+        for (var oi = 0; oi < ordered.length; oi++) {
+          if (ordered[oi].id === task.id) { idx = oi; break; }
+        }
+        var prevTask = idx > 0 ? ordered[idx - 1] : null;
+        var nextTask = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : null;
+
+        actions.appendChild(h('button', {
           class: 'icon-btn', type: 'button', disabled: !prevTask,
           'aria-label': '上移序号',
           onclick: function (e) {
             e.stopPropagation();
             if (prevTask) CS.moveTaskSeq(task, prevTask, '上移');
           }
-        }, CS.icon('up', 13)),
-        h('button', {
+        }, CS.icon('up', 13)));
+        actions.appendChild(h('button', {
           class: 'icon-btn', type: 'button', disabled: !nextTask,
           'aria-label': '下移序号',
           onclick: function (e) {
             e.stopPropagation();
             if (nextTask) CS.moveTaskSeq(task, nextTask, '下移');
           }
-        }, CS.icon('down', 13)),
-        h('button', {
+        }, CS.icon('down', 13)));
+      }
+
+      if (canEdit) {
+        actions.appendChild(h('button', {
           class: 'icon-btn', type: 'button',
           'aria-label': '编辑任务',
           onclick: function (e) {
             e.stopPropagation();
             CS.openTaskEditor(task);
           }
-        }, CS.icon('edit', 14))
-      );
+        }, CS.icon('edit', 14)));
+      }
+
       name.appendChild(actions);
     }
     row.appendChild(name);
@@ -525,8 +534,9 @@
   CS.buildCard = function (task, today) {
     var st = CS.statusOf(task, today);
     var colors = CS.phaseColors(task.phase);
+    var canEdit = CS.canEditTask(task);
     var card = h('article', {
-      class: 'task-card' + (st === 'overdue' ? ' is-overdue' : '') + (state.admin ? ' is-admin' : ''),
+      class: 'task-card' + (st === 'overdue' ? ' is-overdue' : '') + (state.admin && canEdit ? ' is-admin' : ''),
       dataset: { taskId: task.id },
       attrs: { tabindex: '0', role: 'button', 'aria-label': task.name }
     });
@@ -581,7 +591,7 @@
       h('span', { class: st === 'overdue' ? 'danger' : (st === 'late' ? 'warn' : '') }, footText)
     ));
 
-    if (state.admin) {
+    if (state.admin && canEdit) {
       card.appendChild(h('button', {
         class: 'card-edit',
         type: 'button',

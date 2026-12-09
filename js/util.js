@@ -64,7 +64,11 @@
   CS.state = {
     published: null,
     data: null,
+    base: null,
     admin: false,
+    role: null,
+    dept: null,
+    loginMode: 'admin',
     dirty: false,
     draftInfo: null,
     view: 'gantt',
@@ -84,6 +88,142 @@
   };
 
   CS.refs = {};
+
+  /* ---------- Roles / permissions ---------- */
+
+  CS.isSuperAdmin = function () {
+    return !!CS.state.admin && CS.state.role !== 'dept';
+  };
+
+  CS.isDeptAdmin = function () {
+    return !!CS.state.admin && CS.state.role === 'dept';
+  };
+
+  CS.uniqueList = function (list) {
+    var seen = Object.create(null);
+    var out = [];
+    (list || []).forEach(function (v) {
+      var name = String(v == null ? '' : v).trim();
+      if (!name || seen[name]) return;
+      seen[name] = true;
+      out.push(name);
+    });
+    return out;
+  };
+
+  CS.isSingleDeptTask = function (task, dept) {
+    var ds = CS.uniqueList(task && task.departments || []);
+    return ds.length === 1 && ds[0] === dept;
+  };
+
+  CS.canEditTask = function (task) {
+    if (!CS.state.admin || !task) return false;
+    if (!CS.isDeptAdmin()) return true;
+    return CS.isSingleDeptTask(task, CS.state.dept);
+  };
+
+  CS.readOnlyReason = function (task) {
+    if (!CS.state.admin || CS.canEditTask(task)) return '';
+    var ds = CS.uniqueList(task && task.departments || []);
+    if (ds.length > 1) return '多部门任务，仅超管可编辑';
+    if (!ds.length) return '未设置责任部门，仅超管可编辑';
+    return '非本部门任务，只读';
+  };
+
+  CS.roleLabel = function () {
+    if (CS.isDeptAdmin()) return '部门管理 · ' + CS.state.dept;
+    if (CS.isSuperAdmin()) return '管理模式';
+    return '';
+  };
+
+  /* ---------- Department admin accounts ---------- */
+
+  CS.getDeptAdminConfig = function () {
+    var cfg = CS.CFG.deptAdmin || {};
+    return {
+      suffix: typeof cfg.suffix === 'string' ? cfg.suffix : '@202704',
+      accounts: Array.isArray(cfg.accounts) ? cfg.accounts : []
+    };
+  };
+
+  CS.getDeptAccounts = function () {
+    if (CS._deptAccounts) return CS._deptAccounts;
+
+    var cfg = CS.getDeptAdminConfig();
+    var table = CS.departmentsTable();
+    var problems = [];
+    var seenCode = Object.create(null);
+    var seenDept = Object.create(null);
+    var list = [];
+
+    cfg.accounts.forEach(function (item, index) {
+      var dept = String(item && item.dept || '').trim();
+      var code = String(item && item.code || '').trim().toLowerCase();
+
+      if (!dept || !code) {
+        problems.push('第 ' + (index + 1) + ' 条部门账号缺少部门或缩写');
+        return;
+      }
+      if (!/^[a-z0-9]+$/.test(code)) {
+        problems.push('部门“' + dept + '”的缩写只能包含小写字母和数字');
+        return;
+      }
+      if (seenCode[code]) {
+        problems.push('缩写重复：' + code);
+        return;
+      }
+      if (seenDept[dept]) {
+        problems.push('部门重复：' + dept);
+        return;
+      }
+      if (table.indexOf(dept) === -1) {
+        problems.push('部门“' + dept + '”不在 departments.js 中');
+        return;
+      }
+
+      seenCode[code] = true;
+      seenDept[dept] = true;
+      var password = code + cfg.suffix;
+      list.push({
+        dept: dept,
+        code: code,
+        password: password,
+        hash: CS.sha256Hex(password)
+      });
+    });
+
+    table.forEach(function (dept) {
+      if (!seenDept[dept]) {
+        problems.push('部门“' + dept + '”未配置部门管理员账号');
+      }
+    });
+
+    CS._deptAccounts = {
+      list: list,
+      problems: problems,
+      valid: list.length > 0 && problems.length === 0
+    };
+    return CS._deptAccounts;
+  };
+
+  CS.getDeptAccountByDept = function (dept) {
+    var info = CS.getDeptAccounts();
+    if (!info.valid) return null;
+    for (var i = 0; i < info.list.length; i++) {
+      if (info.list[i].dept === dept) return info.list[i];
+    }
+    return null;
+  };
+
+  CS.findDeptByPassword = function (password) {
+    var info = CS.getDeptAccounts();
+    if (!info.valid) return null;
+    var hash = CS.sha256Hex(String(password == null ? '' : password).trim());
+    for (var i = 0; i < info.list.length; i++) {
+      if (info.list[i].hash === hash) return info.list[i];
+    }
+    return null;
+  };
 
   /* ---------- DOM helpers ---------- */
 
@@ -648,7 +788,10 @@
   };
 
   CS.draftKey = function () {
-    return CS.STORAGE.draft + (CS.state.data && CS.state.data.meta.projectId || 'default');
+    var id = (CS.state.data && CS.state.data.meta.projectId) || 'default';
+    var key = CS.STORAGE.draft + id;
+    if (CS.state.role === 'dept' && CS.state.dept) key += ':dept:' + CS.state.dept;
+    return key;
   };
 
   CS.readDraft = function () {
@@ -667,9 +810,12 @@
     if (!CS.state.admin || !CS.state.dirty || !CS.state.data) return;
     var draft = {
       projectId: CS.state.data.meta.projectId,
+      role: CS.state.role || 'admin',
+      dept: CS.state.role === 'dept' ? CS.state.dept : null,
       baseVersion: CS.state.published ? CS.state.published.meta.version : 0,
       baseUpdatedAt: CS.state.published ? CS.state.published.meta.updatedAt : '',
       savedAt: new Date().toISOString(),
+      base: CS.state.base || null,
       data: CS.state.data
     };
     CS.storage.set(CS.draftKey(), JSON.stringify(draft));
@@ -684,15 +830,27 @@
     CS.state.draftInfo = null;
   };
 
-  CS.setAdminSession = function (on) {
+  CS.setAdminSession = function (session) {
     try {
-      if (on) sessionStorage.setItem(CS.STORAGE.session, '1');
-      else sessionStorage.removeItem(CS.STORAGE.session);
+      if (!session) sessionStorage.removeItem(CS.STORAGE.session);
+      else sessionStorage.setItem(CS.STORAGE.session, JSON.stringify(session));
     } catch (e) { /* ignore */ }
   };
 
+  CS.getAdminSession = function () {
+    try {
+      var raw = sessionStorage.getItem(CS.STORAGE.session);
+      if (!raw) return null;
+      if (raw === '1') return { role: 'admin' };
+      var parsed = JSON.parse(raw);
+      if (!parsed || (parsed.role !== 'admin' && parsed.role !== 'dept')) return null;
+      if (parsed.role === 'dept' && !parsed.dept) return null;
+      return parsed;
+    } catch (e) { return null; }
+  };
+
   CS.hasAdminSession = function () {
-    try { return sessionStorage.getItem(CS.STORAGE.session) === '1'; } catch (e) { return false; }
+    return !!CS.getAdminSession();
   };
 
   CS.getGhSettings = function () {

@@ -17,10 +17,14 @@
     if (!state.admin) { CS.clear(bar); return; }
 
     CS.clear(bar);
-    bar.appendChild(h('span', { class: 'admin-pill' },
+    bar.appendChild(h('span', { class: 'admin-pill' + (CS.isDeptAdmin() ? ' dept' : '') },
       h('span', { class: 'dot' }),
-      '管理模式'
+      CS.roleLabel()
     ));
+    if (CS.isDeptAdmin()) {
+      bar.appendChild(h('span', { style: { fontSize: '11.5px', color: 'var(--muted)' } },
+        '仅本部门单部门任务可编辑'));
+    }
     if (state.dirty) {
       bar.appendChild(h('span', { class: 'dirty-dot', title: '有未发布的修改' }));
       bar.appendChild(h('span', { style: { fontSize: '11.5px', color: 'var(--warn)' } }, '有未发布修改'));
@@ -36,10 +40,14 @@
     }
 
     bar.appendChild(adminBtn('新增任务', 'plus', function () { CS.openTaskEditor(null); }));
-    bar.appendChild(adminBtn('导入 Excel', 'upload', CS.openImport));
+    if (CS.isSuperAdmin()) {
+      bar.appendChild(adminBtn('导入 Excel', 'upload', CS.openImport));
+    }
     bar.appendChild(adminBtn('导出 Excel', 'download', CS.exportExcel));
     bar.appendChild(adminBtn('发布', 'cloud', CS.openPublish, 'primary'));
-    bar.appendChild(adminBtn('设置', 'settings', CS.openSettings));
+    if (CS.isSuperAdmin()) {
+      bar.appendChild(adminBtn('设置', 'settings', CS.openSettings));
+    }
     bar.appendChild(adminBtn('退出', 'logout', CS.logout));
 
     if (state.draftInfo) {
@@ -62,6 +70,7 @@
   };
 
   CS.moveTaskSeq = function (task, other, label) {
+    if (!CS.isSuperAdmin()) return;
     if (!task || !other) return;
     var a = task.seq;
     task.seq = other.seq;
@@ -74,14 +83,19 @@
   };
 
   CS.logout = function () {
+    var wasDept = CS.isDeptAdmin();
+    if (state.admin && state.dirty) CS.saveDraftNow();
     CS.setAdminSession(false);
     state.admin = false;
+    state.role = null;
+    state.dept = null;
     state.dirty = false;
     state.draftInfo = null;
     state.publishPayload = null;
+    state.base = state.published ? CS.clone(state.published) : null;
     state.data = CS.clone(state.published);
     CS.renderAll();
-    CS.toast('已退出管理模式，草稿已保留在本机');
+    CS.toast(wasDept ? '已退出部门管理，草稿已保留在本机' : '已退出管理模式，草稿已保留在本机');
   };
 
   /* ---------- Draft ---------- */
@@ -93,6 +107,7 @@
 
     if (!draft) {
       state.data = CS.clone(state.published);
+      state.base = CS.clone(state.published);
       state.dirty = false;
       state.draftInfo = null;
       return;
@@ -107,16 +122,29 @@
       });
       normalized.project.meta.title = CS.TITLE;
       state.data = normalized.project;
+
+      var base = null;
+      if (draft.base) {
+        base = CS.clone(draft.base);
+      } else if (draft.baseVersion === state.published.meta.version &&
+        draft.baseUpdatedAt === state.published.meta.updatedAt) {
+        base = CS.clone(state.published);
+      }
+      state.base = base;
+
+      var stale = draft.baseVersion !== state.published.meta.version ||
+        draft.baseUpdatedAt !== state.published.meta.updatedAt ||
+        !base;
       state.dirty = true;
       state.draftInfo = {
         savedAt: draft.savedAt,
-        stale: draft.baseVersion !== state.published.meta.version ||
-          draft.baseUpdatedAt !== state.published.meta.updatedAt
+        stale: stale
       };
       CS.toast('已恢复本机未发布草稿');
     } catch (e) {
       CS.clearDraft();
       state.data = CS.clone(state.published);
+      state.base = CS.clone(state.published);
       state.dirty = false;
       state.draftInfo = null;
       CS.toast('草稿数据损坏，已加载线上版本', 'err');
@@ -127,6 +155,7 @@
     if (!window.confirm('确定丢弃本机草稿并恢复为线上数据吗？此操作不可撤销。')) return;
     CS.clearDraft();
     state.data = CS.clone(state.published);
+    state.base = CS.clone(state.published);
     state.dirty = false;
     state.draftInfo = null;
     state.publishPayload = null;
@@ -146,7 +175,7 @@
     var input = h('input', {
       type: 'password',
       autocomplete: 'current-password',
-      placeholder: '输入管理员口令'
+      placeholder: '输入超管口令'
     });
     var toggle = h('button', {
       class: 'btn small ghost', type: 'button',
@@ -160,7 +189,7 @@
       onsubmit: function (e) { e.preventDefault(); attempt(); }
     },
       h('div', { class: 'field' },
-        h('label', {}, '管理员口令'),
+        h('label', {}, '超管口令'),
         h('div', { class: 'field-row' }, input, toggle)
       ),
       error,
@@ -185,17 +214,20 @@
       var hash = CS.sha256Hex(input.value);
       var expected = String((CS.CFG.admin && CS.CFG.admin.passwordHash) || '').toLowerCase();
       if (!expected) {
-        error.textContent = 'config.js 中未配置管理员口令哈希。';
+        error.textContent = 'config.js 中未配置超管口令哈希。';
         return;
       }
       if (hash === expected) {
         state.loginAttempts = 0;
-        CS.setAdminSession(true);
+        CS.setAdminSession({ role: 'admin' });
         state.admin = true;
+        state.role = 'admin';
+        state.dept = null;
+        state.base = CS.clone(state.published);
         CS.loadDraftForAdmin();
         CS.closeModal();
         CS.renderAll();
-        CS.toast('已进入管理模式');
+        CS.toast('已进入超管模式');
         return;
       }
 
@@ -212,7 +244,123 @@
     }
 
     CS.openModal({
-      title: '管理员登录',
+      title: '超管登录',
+      sub: '仅用于防止误操作；真正的发布权限由数据文件/GitHub 令牌控制。',
+      body: form,
+      foot: [
+        h('button', { class: 'btn', type: 'button', onclick: CS.closeModal }, '取消'),
+        loginBtn
+      ]
+    });
+
+    setTimeout(function () { try { input.focus(); } catch (e) {} }, 80);
+  };
+
+  /* ---------- Department admin login ---------- */
+
+  CS.openDeptLogin = function () {
+    if (state.admin) {
+      CS.toast('已处于管理模式');
+      return;
+    }
+
+    var info = CS.getDeptAccounts();
+    if (!info.valid) {
+      CS.openModal({
+        title: '部门管理员登录',
+        sub: '部门账号配置无效。',
+        body: h('div', {},
+          h('div', { class: 'field error' }, '部门账号配置有误，请联系超管。'),
+          info.problems.length
+            ? h('div', { class: 'field hint' }, info.problems.join('；'))
+            : null
+        ),
+        foot: [
+          h('button', { class: 'btn', type: 'button', onclick: CS.closeModal }, '关闭')
+        ]
+      });
+      return;
+    }
+
+    var error = h('div', { class: 'field error', style: { minHeight: '16px' } });
+    var input = h('input', {
+      type: 'password',
+      autocomplete: 'current-password',
+      placeholder: '输入部门管理员口令'
+    });
+    var toggle = h('button', {
+      class: 'btn small ghost', type: 'button',
+      onclick: function () {
+        input.type = input.type === 'password' ? 'text' : 'password';
+        toggle.textContent = input.type === 'password' ? '显示' : '隐藏';
+      }
+    }, '显示');
+
+    var form = h('form', {
+      onsubmit: function (e) { e.preventDefault(); attempt(); }
+    },
+      h('div', { class: 'field' },
+        h('label', {}, '部门管理员口令'),
+        h('div', { class: 'field-row' }, input, toggle)
+      ),
+      error,
+      h('div', { class: 'field hint' },
+        '口令格式：部门缩写@202704（例如 科教处 = kjc@202704）。' +
+        '部门口令由 config.js 统一维护，不能在此修改。'),
+      h('div', { class: 'field hint' },
+        '部门管理员只能编辑“责任部门有且仅有本部门”的任务；多部门任务仅超管可编辑。')
+    );
+
+    var loginBtn = h('button', {
+      class: 'btn primary', type: 'button',
+      onclick: attempt
+    }, CS.icon('lock', 15), '登录');
+
+    function attempt() {
+      var now = Date.now();
+      if (now < state.lockUntil) {
+        error.textContent = '尝试次数过多，请 ' + Math.ceil((state.lockUntil - now) / 1000) + ' 秒后再试。';
+        return;
+      }
+      if (state.loginAttempts >= (CS.CFG.admin.maxAttempts || 5)) {
+        state.loginAttempts = 0;
+      }
+
+      if (!input.value.trim()) {
+        error.textContent = '请输入部门管理员口令。';
+        input.focus();
+        return;
+      }
+
+      var account = CS.findDeptByPassword(input.value);
+      if (account) {
+        state.loginAttempts = 0;
+        CS.setAdminSession({ role: 'dept', dept: account.dept });
+        state.admin = true;
+        state.role = 'dept';
+        state.dept = account.dept;
+        state.base = CS.clone(state.published);
+        CS.loadDraftForAdmin();
+        CS.closeModal();
+        CS.renderAll();
+        CS.toast('已进入部门管理模式：' + account.dept);
+        return;
+      }
+
+      state.loginAttempts++;
+      var max = CS.CFG.admin.maxAttempts || 5;
+      if (state.loginAttempts >= max) {
+        state.lockUntil = Date.now() + (CS.CFG.admin.lockSeconds || 30) * 1000;
+        state.loginAttempts = 0;
+        error.textContent = '口令错误次数过多，已锁定 ' + (CS.CFG.admin.lockSeconds || 30) + ' 秒。';
+      } else {
+        error.textContent = '口令不正确，还可以尝试 ' + (max - state.loginAttempts) + ' 次。';
+      }
+      input.select();
+    }
+
+    CS.openModal({
+      title: '部门管理员登录',
       sub: '仅用于防止误操作；真正的发布权限由数据文件/GitHub 令牌控制。',
       body: form,
       foot: [
@@ -228,6 +376,10 @@
 
   CS.openTaskEditor = function (task) {
     if (!state.admin) return;
+    if (task && !CS.canEditTask(task)) {
+      CS.toast(CS.readOnlyReason(task) || '无权编辑该任务', 'err');
+      return;
+    }
     var isNew = !task;
     CS.closeAllPickers();
 
@@ -235,7 +387,7 @@
       id: CS.genId(),
       seq: CS.nextSeq(state.data.tasks),
       name: '',
-      departments: [],
+      departments: CS.isDeptAdmin() ? [state.dept] : [],
       owners: [],
       start: CS.todayISO(),
       end: CS.addDaysISO(CS.todayISO(), 7),
@@ -251,14 +403,33 @@
       readonly: true, title: '序号由系统自动分配'
     });
     var nameInput = h('input', { type: 'text', value: draft.name, placeholder: '例如：可行性研究报告编制与评审' });
-    var deptPicker = CS.createMultiPicker({
-      name: 'departments',
-      label: '责任部门',
-      placeholder: '点击选择责任部门',
-      selected: draft.departments || [],
-      options: CS.departmentOptions(draft.departments || []),
-      emptyHint: '暂无部门数据；可直接输入新部门'
-    });
+
+    var deptPicker = null;
+    var getDepartments;
+    var deptField;
+    if (CS.isDeptAdmin()) {
+      getDepartments = function () { return [state.dept]; };
+      deptField = h('div', { class: 'field full' },
+        h('label', {}, '责任部门'),
+        h('div', { class: 'detail-value' }, h('span', { class: 'chip' }, state.dept)),
+        h('div', { class: 'hint' }, '部门管理员只能编辑本部门任务，责任部门不可修改。')
+      );
+    } else {
+      deptPicker = CS.createMultiPicker({
+        name: 'departments',
+        label: '责任部门',
+        placeholder: '点击选择责任部门',
+        selected: draft.departments || [],
+        options: CS.departmentOptions(draft.departments || []),
+        emptyHint: '暂无部门数据；可直接输入新部门'
+      });
+      getDepartments = function () { return deptPicker.getValues(); };
+      deptField = h('div', { class: 'field full' },
+        h('label', {}, '责任部门'),
+        deptPicker.node,
+        h('div', { class: 'hint' }, '可多选；不在 departments.js 中的值会标黄，但仍会保存在任务里。')
+      );
+    }
     var ownerPicker = CS.createMultiPicker({
       name: 'owners',
       label: '责任人',
@@ -319,7 +490,9 @@
         h('div', { class: 'field' },
           h('label', {}, '序号（自动）'),
           seqInput,
-          h('div', { class: 'hint' }, '系统自动分配；排序用行内上移/下移。')
+          h('div', { class: 'hint' }, CS.isSuperAdmin()
+            ? '系统自动分配；排序用行内上移/下移。'
+            : '系统自动分配；部门管理员不能调整全局序号。')
         ),
         h('div', { class: 'field' }, h('label', {}, '进度（%）'),
           h('div', { class: 'progress-editor' },
@@ -331,11 +504,7 @@
           h('label', {}, '工作任务 ', h('span', { class: 'req' }, '*')),
           nameInput
         ),
-        h('div', { class: 'field full' },
-          h('label', {}, '责任部门'),
-          deptPicker.node,
-          h('div', { class: 'hint' }, '可多选；不在 departments.js 中的值会标黄，但仍会保存在任务里。')
-        ),
+        deptField,
         h('div', { class: 'field full' },
           h('label', {}, '责任人'),
           ownerPicker.node,
@@ -345,7 +514,7 @@
         h('div', { class: 'field' }, h('label', {}, '完成时间'), endInput),
         h('div', { class: 'field full' },
           h('label', {}, '阶段'),
-          h('div', { class: 'field-row' }, phaseSelect, newPhaseBtn)
+          h('div', { class: 'field-row' }, phaseSelect, CS.isSuperAdmin() ? newPhaseBtn : null)
         ),
         h('div', { class: 'field full' }, h('label', {}, '备注'), noteInput)
       ),
@@ -371,7 +540,7 @@
         id: draft.id,
         seq: seq,
         name: name,
-        departments: deptPicker.getValues(),
+        departments: getDepartments(),
         owners: ownerPicker.getValues(),
         start: start,
         end: end,
@@ -383,7 +552,12 @@
       if (isNew) state.data.tasks.push(next);
       else {
         var target = state.data.tasks.filter(function (t) { return t.id === draft.id; })[0];
-        if (target) Object.assign(target, next);
+        if (!target) { error.textContent = '任务已不存在，请关闭后刷新。'; return; }
+        if (!CS.canEditTask(target)) {
+          error.textContent = CS.readOnlyReason(target) || '无权编辑该任务。';
+          return;
+        }
+        Object.assign(target, next);
       }
 
       CS.closeAllPickers();
@@ -402,6 +576,11 @@
         type: 'button',
         style: { marginRight: 'auto' },
         onclick: function () {
+          var real = state.data.tasks.filter(function (t) { return t.id === draft.id; })[0];
+          if (!real || !CS.canEditTask(real)) {
+            CS.toast(real ? (CS.readOnlyReason(real) || '无权删除该任务') : '任务已不存在', 'err');
+            return;
+          }
           if (!window.confirm('确定删除任务“' + draft.name + '”吗？')) return;
           CS.closeAllPickers();
           state.data.tasks = state.data.tasks.filter(function (t) { return t.id !== draft.id; });
@@ -433,7 +612,7 @@
   /* ---------- Settings ---------- */
 
   CS.openSettings = function () {
-    if (!state.admin) return;
+    if (!CS.isSuperAdmin()) return;
 
     var tempPhases = state.data.meta.phaseOrder.map(function (p) {
       return { orig: p, name: p };
@@ -594,7 +773,7 @@
         configTable('PERSONS', 'persons.js', CS.personsTable(), CS.allPersons(), CS.personUsage())
       ),
       h('div', { class: 'settings-section' },
-        h('h3', {}, 'GitHub 一键发布'),
+        h('h3', {}, 'GitHub 合并发布'),
         h('div', { class: 'desc' }, '创建一个 fine-grained token，仅授予该仓库 Contents: Read and write。令牌只保存在本机浏览器，不会写入 data.js。'),
         h('div', { class: 'form-grid' },
           h('div', { class: 'field' }, h('label', {}, 'Owner'), ghOwner),
@@ -639,7 +818,7 @@
         )
       ),
       h('div', { class: 'settings-section' },
-        h('h3', {}, '修改管理员口令'),
+        h('h3', {}, '修改超管口令'),
         h('div', { class: 'desc' }, '页面只保存哈希。生成后，把新哈希替换到 config.js 的 passwordHash，并重新发布 config.js。'),
         h('div', { class: 'form-grid' },
           h('div', { class: 'field' }, h('label', {}, '新口令'), pass1),
@@ -752,7 +931,7 @@
   };
 
   CS.openRenumber = function () {
-    if (!state.admin) return;
+    if (!CS.isSuperAdmin()) return;
     var tasks = state.data.tasks.slice().sort(function (a, b) {
       return (a.seq - b.seq) || a.start.localeCompare(b.start) || a.name.localeCompare(b.name);
     });

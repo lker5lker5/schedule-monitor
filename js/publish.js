@@ -11,7 +11,7 @@
   /* ---------- Excel import ---------- */
 
   CS.openImport = function () {
-    if (!state.admin) return;
+    if (!CS.isSuperAdmin()) return;
     if (!CS.XLSX) {
       CS.toast('正在加载 Excel 组件…');
       CS.loadXlsx().then(function () { CS.openImport(); }).catch(function (err) {
@@ -270,6 +270,7 @@
   CS.openPublish = function () {
     if (!state.admin) return;
 
+    var isDept = CS.isDeptAdmin();
     var meta = state.data.meta;
     var noteInput = h('input', {
       type: 'text',
@@ -280,37 +281,71 @@
     var gh = CS.getGhSettings();
     var configured = !!(gh.owner && gh.token);
 
-    var actions = h('div', { class: 'publish-actions' },
-      actionRow('download', '下载 data.js', '生成发布文件，手动替换仓库/服务器上的 data.js。', h('button', {
-        class: 'btn primary', type: 'button',
-        onclick: function () { CS.publishDownload(noteInput.value, statusEl); }
-      }, '下载')),
-      actionRow('copy', '复制内容', '复制 data.js 内容，便于在 GitHub 网页编辑器中粘贴。', h('button', {
-        class: 'btn', type: 'button',
-        onclick: function () { CS.publishCopy(noteInput.value, statusEl); }
-      }, '复制')),
-      actionRow('cloud', configured ? '一键发布到 GitHub' : '配置 GitHub 一键发布',
-        configured
-          ? gh.owner + '/' + gh.repo + ' · ' + gh.branch + ' · ' + gh.path
-          : '需要 Owner 与 fine-grained token，配置后可直接提交 data.js。',
-        configured
-          ? h('button', {
-            class: 'btn primary', type: 'button',
-            onclick: function (e) {
-              CS.publishGithub(noteInput.value, statusEl, e.currentTarget);
-            }
-          }, '一键发布')
-          : h('button', {
-            class: 'btn', type: 'button',
-            onclick: function () { CS.closeModal(); CS.openSettings(); }
-          }, '去设置'))
-    );
+    var noteText = isDept
+      ? '当前线上版本 v' + meta.version + '，更新于 ' + CS.fmtDateTime(meta.updatedAt) + '。' +
+        '部门管理员发布会先读取线上最新 data.js，只合并本部门单部门任务的改动；其他部门与超管的改动会保留。'
+      : '当前线上版本 v' + meta.version + '，更新于 ' + CS.fmtDateTime(meta.updatedAt) + '。' +
+        '发布使用差异合并：先读取线上最新 data.js，再逐字段合并，避免覆盖其他人刚发布的改动。';
+
+    var actions;
+    if (isDept) {
+      var saveSettings = function () {
+        CS.closeModal();
+        CS.openPublish();
+      };
+      var publishButton = configured
+        ? h('button', {
+          class: 'btn primary', type: 'button',
+          onclick: function (e) {
+            CS.publishGithub(noteInput.value, statusEl, e.currentTarget);
+          }
+        }, '合并发布')
+        : null;
+
+      actions = h('div', {},
+        h('div', { class: 'publish-actions' },
+          actionRow('cloud', configured ? '按部门合并发布到 GitHub' : '配置 GitHub 发布设置',
+            configured
+              ? gh.owner + '/' + gh.repo + ' · ' + gh.branch + ' · ' + gh.path
+              : '需要 Owner 与 fine-grained token。token 只保存在本机浏览器。',
+            publishButton)
+        ),
+        h('details', { style: { marginTop: '12px' } },
+          h('summary', { style: { cursor: 'pointer', fontSize: '12px', color: 'var(--muted)' } },
+            configured ? '修改发布设置' : '填写发布设置'),
+          ghSettingsForm(saveSettings)
+        )
+      );
+    } else {
+      actions = h('div', { class: 'publish-actions' },
+        actionRow('download', '下载 data.js', '生成发布文件，手动替换仓库/服务器上的 data.js。', h('button', {
+          class: 'btn primary', type: 'button',
+          onclick: function () { CS.publishDownload(noteInput.value, statusEl); }
+        }, '下载')),
+        actionRow('copy', '复制内容', '复制 data.js 内容，便于在 GitHub 网页编辑器中粘贴。', h('button', {
+          class: 'btn', type: 'button',
+          onclick: function () { CS.publishCopy(noteInput.value, statusEl); }
+        }, '复制')),
+        actionRow('cloud', configured ? '合并发布到 GitHub' : '配置 GitHub 合并发布',
+          configured
+            ? gh.owner + '/' + gh.repo + ' · ' + gh.branch + ' · ' + gh.path
+            : '需要 Owner 与 fine-grained token，配置后可直接提交 data.js。',
+          configured
+            ? h('button', {
+              class: 'btn primary', type: 'button',
+              onclick: function (e) {
+                CS.publishGithub(noteInput.value, statusEl, e.currentTarget);
+              }
+            }, '合并发布')
+            : h('button', {
+              class: 'btn', type: 'button',
+              onclick: function () { CS.closeModal(); CS.openSettings(); }
+            }, '去设置'))
+      );
+    }
 
     var body = h('div', {},
-      h('div', { class: 'publish-note' },
-        '当前线上版本 v' + meta.version + '，更新于 ' + CS.fmtDateTime(meta.updatedAt) + '。' +
-        '发布会在本地更新版本号与时间；团队看到新数据取决于你是否替换线上 data.js。'
-      ),
+      h('div', { class: 'publish-note' }, noteText),
       h('div', { class: 'field', style: { marginBottom: '14px' } },
         h('label', {}, '发布说明（可选）'),
         noteInput,
@@ -321,21 +356,62 @@
     );
 
     var foot = [
-      h('button', { class: 'btn', type: 'button', onclick: CS.closeModal }, '关闭'),
-      h('button', {
+      h('button', { class: 'btn', type: 'button', onclick: CS.closeModal }, '关闭')
+    ];
+    if (!isDept) {
+      foot.push(h('button', {
         class: 'btn', type: 'button',
         onclick: function () { CS.markPublished(); }
-      }, CS.icon('check', 15), '标记为已发布')
-    ];
+      }, CS.icon('check', 15), '标记为已发布'));
+    }
 
     CS.openModal({
       title: '发布更新',
-      sub: '静态页面无法自动写入线上文件；下载后替换，或使用 GitHub 一键发布。',
+      sub: isDept
+        ? '部门管理员发布会自动合并线上最新数据，避免覆盖其他部门的改动。'
+        : '发布使用差异合并，保留其他人已发布的改动。',
       wide: true,
       body: body,
       foot: foot
     });
   };
+
+  function ghSettingsForm(onSaved) {
+    var gh = CS.getGhSettings();
+    var owner = h('input', { type: 'text', value: gh.owner, placeholder: 'GitHub 用户名' });
+    var repo = h('input', { type: 'text', value: gh.repo, placeholder: 'customSchedule' });
+    var branch = h('input', { type: 'text', value: gh.branch, placeholder: 'main' });
+    var path = h('input', { type: 'text', value: gh.path, placeholder: 'data.js' });
+    var token = h('input', { type: 'password', value: gh.token, placeholder: 'github_pat_...', autocomplete: 'off' });
+
+    return h('div', { style: { marginTop: '10px' } },
+      h('div', { class: 'form-grid' },
+        h('div', { class: 'field' }, h('label', {}, 'Owner'), owner),
+        h('div', { class: 'field' }, h('label', {}, 'Repository'), repo),
+        h('div', { class: 'field' }, h('label', {}, 'Branch'), branch),
+        h('div', { class: 'field' }, h('label', {}, 'File path'), path),
+        h('div', { class: 'field full' }, h('label', {}, 'Token'), token)
+      ),
+      h('div', { class: 'field-row', style: { marginTop: '8px' } },
+        h('button', {
+          class: 'btn small primary', type: 'button',
+          onclick: function () {
+            CS.saveGhSettings({
+              owner: owner.value.trim(),
+              repo: repo.value.trim() || 'customSchedule',
+              branch: branch.value.trim() || 'main',
+              path: path.value.trim() || 'data.js',
+              token: token.value.trim()
+            });
+            CS.toast('发布设置已保存到本机');
+            if (onSaved) onSaved();
+          }
+        }, '保存发布设置')
+      ),
+      h('div', { class: 'gh-help' },
+        '令牌只保存在本机浏览器，不会写入 data.js；需要该仓库 Contents: Read and write 权限。')
+    );
+  }
 
   function actionRow(iconName, title, desc, button) {
     return h('div', { class: 'publish-action' },
@@ -349,6 +425,7 @@
   }
 
   CS.publishDownload = function (note, statusEl) {
+    if (!CS.isSuperAdmin()) return;
     var payload = CS.preparePublish(note);
     state.data = CS.clone(payload.data);
     state.dirty = true;
@@ -364,6 +441,7 @@
   };
 
   CS.publishCopy = function (note, statusEl) {
+    if (!CS.isSuperAdmin()) return;
     var payload = CS.preparePublish(note);
     CS.copyText(payload.content);
     if (statusEl) {
@@ -373,13 +451,15 @@
   };
 
   CS.markPublished = function () {
+    if (!CS.isSuperAdmin()) return;
     if (state.dirty && !state.publishPayload) {
-      CS.toast('请先下载/复制发布文件，或使用一键发布', 'err');
+      CS.toast('请先下载/复制发布文件，或使用合并发布', 'err');
       return;
     }
     var source = state.publishPayload && state.publishPayload.data ? state.publishPayload.data : state.data;
     state.data = CS.clone(source);
     state.published = CS.clone(source);
+    state.base = CS.clone(source);
     state.dirty = false;
     state.draftInfo = null;
     state.publishPayload = null;
@@ -391,42 +471,64 @@
 
   CS.publishGithub = function (note, statusEl, btn) {
     var settings = CS.getGhSettings();
-    if (!settings.owner) {
+    if (!settings.owner || !settings.token) {
       if (statusEl) {
         statusEl.className = 'publish-status err';
-        statusEl.textContent = '尚未配置 GitHub Owner。请先在“设置”中填写 Owner、仓库与 token。';
-      }
-      return;
-    }
-    if (!settings.token) {
-      if (statusEl) {
-        statusEl.className = 'publish-status err';
-        statusEl.textContent = '尚未配置 GitHub token。请先在“设置”中填写 fine-grained token。';
+        statusEl.textContent = '尚未配置 GitHub Owner 或 token。请先填写发布设置。';
       }
       return;
     }
 
-    var payload = CS.preparePublish(note);
+    var base = CS.getPublishBase();
+    if (!base) {
+      if (statusEl) {
+        statusEl.className = 'publish-status err';
+        statusEl.textContent = '草稿缺少发布基线，无法安全合并。请先丢弃草稿，重新编辑后再发布。';
+      }
+      CS.toast('草稿缺少发布基线', 'err');
+      return;
+    }
+
+    var local = CS.clone(state.data);
+    var scope = {
+      role: CS.isDeptAdmin() ? 'dept' : 'admin',
+      dept: state.dept
+    };
+    var originalText = btn ? btn.textContent : '';
+
     if (btn) {
       btn.disabled = true;
-      btn.textContent = '发布中…';
+      btn.textContent = '合并发布中…';
     }
     if (statusEl) {
       statusEl.className = 'publish-status';
-      statusEl.textContent = '正在提交到 GitHub…';
+      statusEl.textContent = '正在读取线上最新 data.js 并合并…';
     }
 
-    githubPut(settings, payload.content, 'chore: update project data ' + new Date().toISOString())
-      .then(function () {
-        state.data = CS.clone(payload.data);
-        state.published = CS.clone(payload.data);
-        state.dirty = false;
-        state.draftInfo = null;
-        state.publishPayload = null;
-        CS.clearDraft();
-        CS.closeModal();
+    mergePublishLoop(settings, base, local, scope, note)
+      .then(function (result) {
+        var plan = result.plan;
+        var hasPending = CS.applyMergeResult(plan);
+        var changed = plan.added + plan.updated + plan.deleted;
+        var message = '已合并发布 ' + changed + ' 项改动';
+        if (plan.conflicts.length) {
+          message += '；' + plan.conflicts.length + ' 条冲突保留在草稿';
+        }
+
+        if (statusEl) {
+          statusEl.className = 'publish-status ' + (plan.conflicts.length ? 'err' : 'ok');
+          statusEl.textContent = message +
+            (plan.conflicts.length ? '\n' + CS.conflictSummary(plan) : '');
+        }
+
         CS.renderAll();
-        CS.toast('已发布到 GitHub，Pages 通常会在 1 分钟内更新', 'ok');
+
+        if (hasPending) {
+          CS.toast('已发布，部分冲突保留在草稿', 'err');
+        } else {
+          CS.closeModal();
+          CS.toast('已发布到 GitHub，Pages 通常会在 1 分钟内更新', 'ok');
+        }
       })
       .catch(function (err) {
         if (statusEl) {
@@ -438,60 +540,93 @@
       .finally(function () {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = '一键发布';
+          btn.textContent = originalText || '合并发布';
         }
       });
   };
 
-  function githubPut(settings, content, message) {
+  function mergePublishLoop(settings, base, local, scope, note) {
+    var attempts = 0;
+
+    function attempt() {
+      attempts++;
+      return githubGet(settings).then(function (remote) {
+        var latest = null;
+        if (remote) {
+          if (!remote.text) {
+            throw new Error('无法读取线上 data.js 内容，请确认 token 具有 Contents 读取权限');
+          }
+          var raw = CS.parseDataText(remote.text);
+          var normalized = CS.P.normalizeProject(raw, {
+            projectId: (state.published && state.published.meta.projectId) || CS.CFG.projectId || 'default',
+            title: CS.TITLE,
+            logo: (state.published && state.published.meta.logo) || CS.CFG.logo || '',
+            today: new Date()
+          });
+          normalized.project.meta.title = CS.TITLE;
+          latest = normalized.project;
+        }
+
+        var plan = CS.buildMergePlan(base, local, latest, scope, note);
+        var content = CS.P.serializeProject(plan.merged);
+
+        return githubPutOnce(settings, content, remote ? remote.sha : undefined,
+          'chore: update project data ' + new Date().toISOString())
+          .then(function (res) {
+            if (res.ok) return { plan: plan, remote: remote };
+            if ((res.status === 409 || res.status === 422) && attempts < 3) {
+              return attempt();
+            }
+            return parseError(res).then(function (msg) { throw new Error(msg); });
+          });
+      });
+    }
+
+    return attempt();
+  }
+
+  function githubApi(settings) {
     var owner = encodeURIComponent(settings.owner);
     var repo = encodeURIComponent(settings.repo || 'customSchedule');
-    var branch = settings.branch || 'main';
     var path = (settings.path || 'data.js').split('/').map(encodeURIComponent).join('/');
-    var api = 'https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + path;
+    return 'https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + path;
+  }
 
-    var headers = {
+  function githubHeaders(settings) {
+    return {
       'Accept': 'application/vnd.github+json',
       'Authorization': 'Bearer ' + settings.token,
       'X-GitHub-Api-Version': '2022-11-28'
     };
+  }
 
-    function getSha() {
-      return fetch(api + '?ref=' + encodeURIComponent(branch), { headers: headers })
-        .then(function (res) {
-          if (res.status === 404) return undefined;
-          if (!res.ok) return parseError(res).then(function (msg) { throw new Error(msg); });
-          return res.json().then(function (json) { return json.sha; });
-        });
-    }
-
-    function put(sha) {
-      var body = {
-        message: message,
-        content: CS.b64Utf8(content),
-        branch: branch
-      };
-      if (sha) body.sha = sha;
-      return fetch(api, {
-        method: 'PUT',
-        headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
-        body: JSON.stringify(body)
+  function githubGet(settings) {
+    return fetch(githubApi(settings) + '?ref=' + encodeURIComponent(settings.branch || 'main'), {
+      headers: githubHeaders(settings)
+    }).then(function (res) {
+      if (res.status === 404) return null;
+      if (!res.ok) return parseError(res).then(function (msg) { throw new Error(msg); });
+      return res.json().then(function (json) {
+        return {
+          sha: json.sha,
+          text: json.content ? CS.b64ToUtf8(json.content) : ''
+        };
       });
-    }
+    });
+  }
 
-    return getSha().then(function (sha) {
-      return put(sha).then(function (res) {
-        if (res.ok) return res.json();
-        if (res.status === 409 || res.status === 422) {
-          return getSha().then(function (freshSha) {
-            return put(freshSha).then(function (retry) {
-              if (!retry.ok) return parseError(retry).then(function (msg) { throw new Error(msg); });
-              return retry.json();
-            });
-          });
-        }
-        return parseError(res).then(function (msg) { throw new Error(msg); });
-      });
+  function githubPutOnce(settings, content, sha, message) {
+    var body = {
+      message: message,
+      content: CS.b64Utf8(content),
+      branch: settings.branch || 'main'
+    };
+    if (sha) body.sha = sha;
+
+    return fetch(githubApi(settings), {
+      method: 'PUT',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, githubHeaders(settings)),
+      body: JSON.stringify(body)
     });
   }
 

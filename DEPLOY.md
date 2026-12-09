@@ -49,7 +49,7 @@ https://<用户名>.github.io/customSchedule/
 
 > GitHub 网页上传文件：仓库页面 → Add file → Upload files → 选择 `data.js` → Commit changes。
 
-**方式 B：一键发布**
+**方式 B：GitHub 合并发布**
 
 1. 创建 fine-grained token：
    - 打开 <https://github.com/settings/tokens?type=beta>
@@ -57,25 +57,43 @@ https://<用户名>.github.io/customSchedule/
    - Repository access：Only select repositories → 选择 `customSchedule`；
    - Permissions → Repository permissions → Contents：`Read and write`；
    - 生成并复制 token。
-2. 管理端 → 设置 → GitHub 一键发布：
+2. 配置发布设置：
+   - 超管：管理端 → 设置 → GitHub 合并发布；
+   - 部门管理员：管理端 → 发布 → 展开“修改发布设置”/“填写发布设置”；
    - Owner：你的 GitHub 用户名
    - Repository：`customSchedule`
    - Branch：`main`
    - File path：`data.js`
    - Token：粘贴
    - 保存发布设置
-3. 管理端 → 发布 → 一键发布。
+3. 管理端 → 发布 → 合并发布。
 
-令牌只保存在**当前浏览器 localStorage**，不会写入 `data.js`，不会进入仓库。更换电脑或清缓存后需要重新填写。
+发布时会先读取线上最新 `data.js`，再做字段级合并：超管合并全部任务，部门管理员只合并本部门单部门任务；其他管理员刚发布的改动会保留。冲突会在弹窗中列出，确认后可再次发布覆盖。
+
+令牌只保存在**当前浏览器 localStorage**，不会写入 `data.js`，不会进入仓库。更换电脑或清缓存后需要重新填写。多个管理员共用 token 时，只发给确实需要发布的人，并定期轮换。
+
+### 4.2 部门管理员账号
+
+如果启用部门管理员：
+
+1. 在 `config.js` 的 `deptAdmin.accounts` 中为 `departments.js` 的每个部门配置一条记录：
+   ```js
+   { dept: '科教处', code: 'kjc' }
+   ```
+2. 部门口令 = `code + suffix`，当前 suffix 为 `@202704`，例如 `kjc@202704`；
+3. `code` 必须唯一、全小写、只含字母和数字；部门名必须与 `departments.js` 完全一致；
+4. 修改后重新发布 `config.js`。配置有误时部门登录会被禁用并提示，超管登录不受影响。
+
+部门管理员入口是 `?admin=2`；超管入口是 `?admin=1`。部门管理员只能编辑“责任部门有且仅有本部门”的任务。
 
 ### 4.1 标题 / 部门表 / 责任人表
 
-`title.js`、`departments.js` 和 `persons.js` 是**静态文件**，不在"一键发布 data.js"的范围内：
+`title.js`、`departments.js` 和 `persons.js` 是**静态文件**，不在“合并发布 data.js”的范围内：
 
 - 修改项目标题：编辑 `title.js` 的 `window.PROJECT_TITLE` → Commit；页面按时间戳加载该文件，刷新即可，通常不受缓存影响；
 - 新增/改名/删除部门：编辑 `departments.js` → Commit；
 - 新增/改名/删除责任人：编辑 `persons.js` → Commit；
-- 任务里可以填写表外部门/姓名，表外值会保存在 `data.js` 里，一键发布会带上；
+- 任务里可以填写表外部门/姓名，表外值会保存在 `data.js` 里，合并发布会带上；
 - 要让表外值成为正式候选，需再手动补进 `departments.js` / `persons.js`；
 - 设置 → 部门表/责任人表可以复制列表或表外值为 JS 数组，方便粘贴。
 
@@ -144,7 +162,7 @@ sudo systemctl reload nginx
 
 管理端 → 发布 → 下载 `data.js` → 通过 SFTP/云控制台上传覆盖服务器上的 `data.js`。
 
-> 服务器部署下，"一键发布到 GitHub"不适用（它提交到 GitHub）。可以把 GitHub Actions 作为中转，或直接手动上传；静态方案下这是最简单的做法。
+> 服务器部署下，“合并发布到 GitHub”不适用（它提交到 GitHub）。可以把 GitHub Actions 作为中转，或直接手动上传；静态方案下这是最简单的做法。
 
 ---
 
@@ -160,7 +178,7 @@ sudo systemctl reload nginx
 
 - `file://` 下不能使用 `fetch`，本项目已经用 `<script src="data.js">` 规避。
 - 不同浏览器对 `file://` 的 `localStorage` 支持略有差异；建议使用 Chrome/Edge。
-- `file://` 下 GitHub 一键发布可能受浏览器跨域限制；请使用"下载 + 替换"。
+- `file://` 下 GitHub 合并发布可能受浏览器跨域限制；请使用"下载 + 替换"。
 - 双击打开时，页面地址栏会显示本地路径；把带 `?admin=1` 的地址收藏即可。
 
 ---
@@ -173,7 +191,7 @@ sudo systemctl reload nginx
   → 自动存草稿（本机）
   → 发布
       ├─ 下载 data.js → 替换线上文件 → 标记为已发布
-      └─ 一键发布到 GitHub → 自动清除草稿
+      └─ 合并发布到 GitHub → 自动清除草稿
   → 团队刷新页面
 ```
 

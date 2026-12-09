@@ -37,7 +37,9 @@
     var showAdmin = state.admin || state.adminHint;
     CS.refs.adminHint.hidden = !showAdmin;
     if (showAdmin) {
-      CS.refs.adminHint.textContent = state.admin ? '退出管理' : '管理';
+      CS.refs.adminHint.textContent = state.admin
+        ? '退出管理'
+        : (state.loginMode === 'dept' ? '部门管理' : '管理');
     }
 
     CS.refs.footerNote.textContent = '静态页面 · 数据由管理员发布后更新' +
@@ -503,18 +505,32 @@
     body.appendChild(note);
 
     if (state.admin) {
-      body.appendChild(h('div', { class: 'detail-actions' },
-        h('button', {
-          class: 'btn primary',
-          type: 'button',
-          onclick: function () { CS.openTaskEditor(task); }
-        }, CS.icon('edit', 15), '编辑任务'),
-        h('button', {
-          class: 'btn',
-          type: 'button',
-          onclick: function () { CS.closeDetail(); }
-        }, '关闭')
-      ));
+      if (CS.canEditTask(task)) {
+        body.appendChild(h('div', { class: 'detail-actions' },
+          h('button', {
+            class: 'btn primary',
+            type: 'button',
+            onclick: function () { CS.openTaskEditor(task); }
+          }, CS.icon('edit', 15), '编辑任务'),
+          h('button', {
+            class: 'btn',
+            type: 'button',
+            onclick: function () { CS.closeDetail(); }
+          }, '关闭')
+        ));
+      } else {
+        body.appendChild(h('div', { class: 'detail-readonly' },
+          CS.icon('lock', 14),
+          h('span', {}, CS.readOnlyReason(task))
+        ));
+        body.appendChild(h('div', { class: 'detail-actions' },
+          h('button', {
+            class: 'btn',
+            type: 'button',
+            onclick: function () { CS.closeDetail(); }
+          }, '关闭')
+        ));
+      }
     }
 
     CS.openDrawer(h('div', { style: { display: 'flex', flexDirection: 'column', height: '100%' } }, head, body));
@@ -620,7 +636,12 @@
 
   CS.readURL = function () {
     var params = new URLSearchParams(window.location.search);
-    if (params.has('admin')) state.adminHint = true;
+    if (params.has('admin')) {
+      state.adminHint = true;
+      state.loginMode = params.get('admin') === '2' ? 'dept' : 'admin';
+    } else {
+      state.loginMode = 'admin';
+    }
 
     var view = params.get('view');
     var defaultView = (CS.CFG.defaults && CS.CFG.defaults.view) || 'gantt';

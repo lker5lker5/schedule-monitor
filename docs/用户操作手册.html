@@ -134,15 +134,15 @@
 </thead>
 <tbody><tr>
 <td>文档版本</td>
-<td>v1.0</td>
+<td>v1.3</td>
 </tr>
 <tr>
 <td>日期</td>
-<td>2026-11-23</td>
+<td>2026-12-09</td>
 </tr>
 <tr>
 <td>适用对象</td>
-<td>项目团队成员、项目管理员</td>
+<td>项目团队成员、超管、部门管理员</td>
 </tr>
 <tr>
 <td>配套文档</td>
@@ -158,16 +158,17 @@
 </tr>
 </tbody></table>
 <blockquote>
-<p><strong>一句话理解</strong>：团队成员打开网页看进度；管理员一个人负责更新进度并&quot;发布&quot;；只有发布后，团队才能看到最新数据。</p>
+<p><strong>一句话理解</strong>：团队成员打开网页看进度；超管负责维护全部任务并发布；部门管理员只维护本部门的单部门任务，发布时自动合并，不会覆盖其他部门的改动。只有发布后，团队才能看到最新数据。</p>
+<p><strong>版本说明</strong>：本手册的 <code>.md</code> / <code>.html</code> 已更新到 v1.3；同目录的 <code>.pdf</code> 可能仍是旧版，若内容冲突以 <code>.md</code> / <code>.html</code> 为准。</p>
 </blockquote>
 
     <div class="cover-stats">
-      <div><strong>29</strong><span>项任务</span></div>
+      <div><strong>32</strong><span>项任务</span></div>
       <div><strong>4</strong><span>个阶段</span></div>
-      <div><strong>13%</strong><span>整体完成率</span></div>
-      <div><strong>7</strong><span>应启动未启动</span></div>
+      <div><strong>18%</strong><span>整体完成率</span></div>
+      <div><strong>5</strong><span>应启动未启动</span></div>
     </div>
-    <div class="cover-foot"><span>内部培训资料 · 请勿外传</span><span>数据截至 2026-11-21</span></div>
+    <div class="cover-foot"><span>内部培训资料 · 请勿外传</span><span>数据截至 2026-12-09</span></div>
   </section>
   <section class="content">
     <h2 id="目录">目录</h2>
@@ -179,7 +180,7 @@
 <li><a href="#5-%E7%AE%A1%E7%90%86%E5%91%98%E6%97%A5%E5%B8%B8%E6%9B%B4%E6%96%B0">管理员：日常更新</a></li>
 <li><a href="#6-excel-%E5%AF%BC%E5%85%A5%E4%B8%8E%E5%AF%BC%E5%87%BA">Excel 导入与导出</a></li>
 <li><a href="#7-%E5%8F%91%E5%B8%83%E6%9B%B4%E6%96%B0">发布更新</a></li>
-<li><a href="#8-%E7%AE%A1%E7%90%86%E5%91%98%E8%AE%BE%E7%BD%AE">管理员设置</a></li>
+<li><a href="#8-%E8%B6%85%E7%AE%A1%E8%AE%BE%E7%BD%AE">超管设置</a></li>
 <li><a href="#9-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98-faq">常见问题 FAQ</a></li>
 <li><a href="#10-%E5%9F%B9%E8%AE%AD%E5%BB%BA%E8%AE%AE%E8%AE%B2%E5%B8%88%E7%94%A8">培训建议（讲师用）</a></li>
 <li><a href="#11-%E7%AE%A1%E7%90%86%E5%91%98%E6%97%A5%E5%B8%B8%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95">管理员日常检查清单</a></li>
@@ -187,7 +188,8 @@
 <li><a href="#13-v11-%E6%96%B0%E7%89%88%E6%93%8D%E4%BD%9C%E9%80%9F%E6%9F%A5">新版操作速查（v1.1 / v1.2）</a></li>
 </ol>
 <blockquote>
-<p><strong>阅读路径</strong>：团队成员重点读第 2–4 章；管理员重点读第 5–8、11 章；培训讲师额外读第 10 章。</p>
+<p><strong>阅读路径</strong>：团队成员重点读第 2–4 章；超管重点读第 5–8、11 章；部门管理员重点读 5.1、5.2、5.9、7.3；培训讲师额外读第 10 章。</p>
+<p><strong>v1.3 更新（2026-12-09）</strong>：新增部门管理员（<code>?admin=2</code>）、按部门隔离编辑权限、差异合并发布、部门草稿隔离。部门管理员只能编辑本部门单部门任务；多部门任务只有超管能编辑。</p>
 </blockquote>
 <blockquote>
 <p><strong>v1.1 更新（2026-11-23）</strong>：新增责任人多选、序号自动/只读、部门/责任人候选表、重新编号、责任人筛选、Excel 9 列。旧的&quot;8 列 / 手动序号 / 纯文本部门&quot;描述以第 13 章为准。</p>
@@ -203,7 +205,7 @@
 <li>不知道&quot;逾期&quot;&quot;应启动未启动&quot;是怎么判定的；</li>
 <li>误操作覆盖数据。</li>
 </ul>
-<h3 id="12-两种角色">1.2 两种角色</h3>
+<h3 id="12-三种角色">1.2 三种角色</h3>
 <table>
 <thead>
 <tr>
@@ -218,13 +220,19 @@
 <td>不需要</td>
 </tr>
 <tr>
-<td>项目管理员</td>
-<td>团队成员的全部权限 + 修改进度、增删任务、调整阶段、导入/导出 Excel、发布</td>
-<td>需要</td>
+<td>超管</td>
+<td>团队成员的全部权限 + 修改全部任务、调整阶段、导入/导出 Excel、重新编号、发布</td>
+<td>需要（<code>?admin=1</code>）</td>
+</tr>
+<tr>
+<td>部门管理员</td>
+<td>团队成员的全部权限 + 修改本部门单部门任务、新增本部门任务、删除本部门单部门任务、导出整张进度表、合并发布本部门改动</td>
+<td>需要（<code>?admin=2</code>）</td>
 </tr>
 </tbody></table>
 <blockquote>
-<p>系统只设置<strong>一个管理员口令</strong>，不区分多个账号。管理员口令由项目负责人单独告知，不要发到群里。</p>
+<p>超管口令由项目负责人单独告知。部门管理员口令格式为“部门缩写@202704”，例如科教处 = <code>kjc@202704</code>；各部门口令由超管统一维护，不要发到公开群。</p>
+<p><strong>权限边界</strong>：部门管理员只能编辑“责任部门有且仅有本部门”的任务；多部门任务、无部门任务、表外部门任务只能由超管编辑。</p>
 </blockquote>
 <h3 id="13-使用前提">1.3 使用前提</h3>
 <ul>
@@ -242,16 +250,23 @@
 <li>点击任意任务行/卡片，查看起止时间、责任部门、进度和备注。</li>
 <li>用&quot;日 / 周 / 月&quot;切换时间尺度；默认&quot;周&quot;最适合日常查看。</li>
 </ol>
-<h3 id="22-管理员改一条任务的进度">2.2 管理员：改一条任务的进度</h3>
+<h3 id="22-超管改一条任务的进度">2.2 超管：改一条任务的进度</h3>
 <ol>
-<li>在网址后加 <code>?admin=1</code>，点右上角&quot;管理&quot;；或连续点击页头 logo/标题 5 次。</li>
-<li>输入管理员口令。</li>
-<li>点击任务 → &quot;编辑任务&quot; → 调整&quot;进度（%）&quot; → &quot;保存&quot;。</li>
-<li>点顶部&quot;发布&quot; → &quot;下载&quot; <code>data.js</code> → 替换线上 <code>data.js</code> → 回到页面点&quot;标记为已发布&quot;。</li>
+<li>在网址后加 <code>?admin=1</code>，点右上角“管理”；或连续点击页头 logo/标题 5 次。</li>
+<li>输入超管口令。</li>
+<li>点击任务 → “编辑任务” → 调整“进度（%）” → “保存”。</li>
+<li>点顶部“发布” → “下载” <code>data.js</code> → 替换线上 <code>data.js</code> → 回到页面点“标记为已发布”。</li>
 </ol>
 <blockquote>
 <p>保存只写入<strong>本机草稿</strong>；发布后团队才能看到。</p>
 </blockquote>
+<h3 id="221-部门管理员改本部门任务">2.2.1 部门管理员：改本部门任务</h3>
+<ol>
+<li>在网址后加 <code>?admin=2</code>，点右上角“部门管理”。</li>
+<li>输入部门口令，例如科教处 <code>kjc@202704</code>。</li>
+<li>只能打开“责任部门有且仅有本部门”的任务；其他任务详情底部只显示只读提示。</li>
+<li>修改后保存到本机草稿；点“发布” → “合并发布”，只合并本部门单部门任务，不会覆盖其他部门的改动。</li>
+</ol>
 <h3 id="23-最小操作路径速查">2.3 最小操作路径速查</h3>
 <table>
 <thead>
@@ -301,7 +316,7 @@
 <ul>
 <li>左侧：项目 logo + 项目标题。</li>
 <li>右侧：<code>数据更新于 YYYY-MM-DD HH:mm</code>，表示<strong>最近一次发布</strong>的时间，不是当前时间。</li>
-<li>管理员入口是隐藏的：<code>?admin=1</code> 或连续点击 logo/标题 5 次。普通成员看不到&quot;管理&quot;按钮。</li>
+<li>管理员入口是隐藏的：<code>?admin=1</code> 显示“管理”（超管），<code>?admin=2</code> 显示“部门管理”（部门管理员）；连续点击 logo/标题 5 次打开超管登录。普通成员看不到这些按钮。</li>
 </ul>
 <h3 id="32-kpi-指标②">3.2 KPI 指标（②）</h3>
 <table>
@@ -376,7 +391,7 @@
 <li><strong>阶段</strong>：哪个阶段拖后腿。</li>
 <li><strong>具体任务</strong>：点开详情看责任部门和备注。</li>
 </ol>
-<p>图 1 中：整体 13%，0 项逾期，7 项应启动未启动，时间已过 16/141 天（11%）。说明<strong>时间进度和完成进度大致同步</strong>，但有多条任务已过启动时间仍未开始。</p>
+<p>图 1 中：整体 18%，1 项逾期，5 项应启动未启动，时间已过 34/141 天（24%）。说明<strong>时间进度快于完成进度</strong>，且有多条任务已过启动时间仍未开始。</p>
 <h3 id="42-读懂任务条">4.2 读懂任务条</h3>
 <table>
 <thead>
@@ -431,7 +446,8 @@
 <li>进度百分比；</li>
 <li>备注。</li>
 </ul>
-<p>管理员在详情底部会看到&quot;编辑任务&quot;按钮。</p>
+<p>超管在详情底部会看到“编辑任务”按钮。</p>
+<p>部门管理员只在本部门单部门任务的详情底部看到“编辑任务”；其他任务显示“多部门任务，仅超管可编辑”或“非本部门任务，只读”。</p>
 <h3 id="44-筛选任务">4.4 筛选任务</h3>
 <p><img src="images/02-filter.png" alt="筛选"></p>
 <p><em>图 3：责任部门筛选。① 筛选按钮　② 筛选面板</em></p>
@@ -484,22 +500,28 @@
 <h2 id="5-管理员日常更新">5. 管理员：日常更新</h2>
 <h3 id="51-登录">5.1 登录</h3>
 <p><img src="images/06-login.png" alt="管理员登录"></p>
-<p><em>图 7：管理员登录。① 输入口令　② 登录</em></p>
-<p>两种进入方式：</p>
+<p><em>图 7：超管登录。① 输入口令　② 登录</em></p>
+<p><strong>超管进入方式</strong>：</p>
 <ul>
-<li>在网址后加 <code>?admin=1</code>，点右上角&quot;管理&quot;；</li>
-<li>连续点击页头 logo/标题 5 次。</li>
+<li>在网址后加 <code>?admin=1</code>，点右上角“管理”；</li>
+<li>或连续点击页头 logo/标题 5 次。</li>
 </ul>
-<p>输入管理员口令。登录成功后：</p>
+<p>输入超管口令。登录成功后：</p>
 <ul>
-<li>顶部出现&quot;退出管理&quot;；</li>
-<li>工具栏下方出现青绿色的<strong>管理工具条</strong>；</li>
-<li>当前浏览器进入管理模式。</li>
+<li>顶部出现“退出管理”；</li>
+<li>工具栏下方出现青绿色的<strong>管理工具条</strong>，标识“管理模式”；</li>
+<li>当前浏览器进入超管模式。</li>
+</ul>
+<p><strong>部门管理员进入方式</strong>：</p>
+<ul>
+<li>在网址后加 <code>?admin=2</code>，点右上角“部门管理”；</li>
+<li>输入部门口令，例如科教处 <code>kjc@202704</code>。</li>
+<li>登录后管理工具条标识“部门管理 · 科教处”，只显示新增、导出、发布、退出。</li>
 </ul>
 <p><strong>会话</strong>：关闭标签页后失效；刷新页面仍保持登录。
 <strong>锁定</strong>：连续输错 5 次，锁定 30 秒。</p>
 <blockquote>
-<p>纯前端口令只能防止误操作，不能防止懂技术的人绕过。真正的控制点是&quot;谁有权替换线上 <code>data.js</code> / 谁持有 GitHub 发布令牌&quot;。</p>
+<p>纯前端口令只能防止误操作，不能防止懂技术的人绕过。部门口令是可推导格式，能查看源码的人可以算出全部部门口令。真正的控制点是“谁有权替换线上 <code>data.js</code> / 谁持有 GitHub 发布令牌”。</p>
 </blockquote>
 <h3 id="52-管理工具条">5.2 管理工具条</h3>
 <p><img src="images/07-admin-bar.png" alt="管理工具条"></p>
@@ -508,35 +530,49 @@
 <thead>
 <tr>
 <th>按钮</th>
+<th>超管</th>
+<th>部门管理员</th>
 <th>用途</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>新增任务</td>
-<td>手工新增一条任务</td>
+<td>有</td>
+<td>有</td>
+<td>新增任务；部门管理员的责任部门锁定为本部门</td>
 </tr>
 <tr>
 <td>导入 Excel</td>
+<td>有</td>
+<td>无</td>
 <td>用 Excel 批量覆盖任务</td>
 </tr>
 <tr>
 <td>导出 Excel</td>
-<td>把当前数据导出为汇报用 Excel</td>
+<td>有</td>
+<td>有</td>
+<td>导出整张进度表</td>
 </tr>
 <tr>
 <td>发布</td>
-<td>生成发布文件 / GitHub 一键发布</td>
+<td>有</td>
+<td>有</td>
+<td>差异合并发布</td>
 </tr>
 <tr>
 <td>设置</td>
+<td>有</td>
+<td>无</td>
 <td>阶段、项目标题（只读）、GitHub、口令</td>
 </tr>
 <tr>
 <td>退出</td>
-<td>退出管理模式，草稿保留</td>
+<td>有</td>
+<td>有</td>
+<td>退出管理，草稿保留</td>
 </tr>
 </tbody></table>
-<p>有未发布修改时，工具条会出现橙色圆点和&quot;有未发布修改&quot;。</p>
+<p>有未发布修改时，工具条会出现橙色圆点和“有未发布修改”。</p>
 <h3 id="53-修改任务进度最常用">5.3 修改任务进度（最常用）</h3>
 <p><img src="images/08-editor.png" alt="编辑任务"></p>
 <p><em>图 9：编辑任务（v1.1 界面）。① 进度　② 任务名　③ 责任部门/责任人　④ 保存</em></p>
@@ -639,6 +675,27 @@
 </ul>
 <blockquote>
 <p>草稿只存在当前浏览器。<strong>不要以为保存就等于发布。</strong></p>
+<p>超管和不同部门管理员的草稿分开保存，同一台电脑上互不覆盖。</p>
+</blockquote>
+<h3 id="59-部门管理员能改什么不能改什么">5.9 部门管理员：能改什么、不能改什么</h3>
+<p>部门管理员登录后：</p>
+<ul>
+<li><strong>可以改</strong>：本部门单部门任务的名称、责任人、起止时间、进度、阶段、备注；</li>
+<li><strong>可以新增</strong>：新增任务的“责任部门”固定为本部门；</li>
+<li><strong>可以删除</strong>：本部门单部门任务；</li>
+<li><strong>不可以改</strong>：责任部门字段、多部门任务、无部门任务、表外部门任务；</li>
+<li><strong>不能使用</strong>：导入 Excel、设置、上移/下移、重新编号、新建阶段；</li>
+<li><strong>可以导出</strong>：整张进度表（全部任务），不受筛选影响；</li>
+<li><strong>可以发布</strong>：在“发布”弹窗内填写 GitHub Owner / Repository / Branch / Token，然后点“合并发布”。</li>
+</ul>
+<p>部门任务详情底部如果显示下面提示，说明该任务不在你的编辑范围：</p>
+<ul>
+<li>“多部门任务，仅超管可编辑”；</li>
+<li>“非本部门任务，只读”；</li>
+<li>“未设置责任部门，仅超管可编辑”。</li>
+</ul>
+<blockquote>
+<p>部门管理员发布时只合并本部门单部门任务。其他部门或超管刚发布的改动会被保留；同一字段被两人同时修改时，会保留线上值并在弹窗中列出冲突。确认后再次发布，可以把自己的值覆盖上去。</p>
 </blockquote>
 <hr>
 <h2 id="6-excel-导入与导出">6. Excel 导入与导出</h2>
@@ -742,13 +799,13 @@
 <p>导出是单向的：网页是数据源，Excel 只用于导入/导出，不建议两边同时改。</p>
 </blockquote>
 <h3 id="64-当前项目数据注意事项">6.4 当前项目数据注意事项</h3>
-<p>截至 2026-11-23，建议管理员核对：</p>
+<p>截至 2026-12-09：</p>
 <ol>
-<li><strong>源 Excel 当前是 8 列</strong>（序号、任务、部门、启动、完成、进度、阶段、备注），没有&quot;责任人&quot;列；导入后责任人会为空。网页模板为 9 列，可在 Excel 中补&quot;责任人&quot;列后重新导入。</li>
-<li><strong>网页当前数据</strong>来自旧版 7 列导入，序号为 <code>1–28、30</code>；源表已更新为 <code>28、29</code>。若要同步，用&quot;导入 Excel&quot;或&quot;重新编号&quot;整理，二选一（导入会覆盖网页改动）。</li>
-<li><strong>责任部门同时存在&quot;地灾防治所&quot;和&quot;地灾所&quot;</strong>；部门表 <code>departments.js</code> 里两个都保留，由你决定是否合并。</li>
-<li>当前 29 条任务，整体完成率 13%，0 项逾期，7 项应启动未启动；责任人全部为空。</li>
-<li>部门表 <code>departments.js</code> 已按当前 8 个部门初始化；责任人表 <code>persons.js</code> 目前为空，需要你手工填写姓名。</li>
+<li><strong>当前 32 条任务</strong>，序号 1–32；整体完成率 18%，1 项逾期，5 项应启动未启动。</li>
+<li><strong>5 条任务已填写责任人</strong>，其余为空；当前数据来自旧版 7 列导入。需要责任人时，可在 Excel 中补“责任人”列后重新导入，或在网页里逐条填写。</li>
+<li><strong>部门表 <code>departments.js</code> 当前 27 个部门</strong>，任务实际使用 7 个部门（院数字化工作专班、地调所、地灾防治所、城市所、科教处、钱塘科技公司、钱塘院），其余部门暂无任务。</li>
+<li><strong>部门管理员账号</strong>按 <code>config.js</code> 的 <code>deptAdmin.accounts</code> 配置；部门名必须与 <code>departments.js</code> 一致，否则部门登录会被禁用并提示配置错误。</li>
+<li>导入 Excel 时使用 9 列模板；缺少“责任人”列不会阻断导入，但责任人会为空。</li>
 </ol>
 <h3 id="65-复用到其他项目">6.5 复用到其他项目</h3>
 <ol>
@@ -770,43 +827,41 @@
 <li>换浏览器/设备也看不到。</li>
 </ul>
 <p>发布 = 把草稿变成新的 <code>data.js</code>，并替换线上文件。</p>
-<h3 id="72-手动发布推荐先用这种方式">7.2 手动发布（推荐先用这种方式）</h3>
+<h3 id="72-手动发布仅超管">7.2 手动发布（仅超管）</h3>
 <p><img src="images/10-publish.png" alt="发布更新"></p>
 <p><em>图 12：发布更新。① 发布说明　② 下载　③ 复制内容　④ 标记为已发布</em></p>
 <ol>
-<li>管理工具条 → &quot;发布&quot;；</li>
-<li>填写&quot;发布说明&quot;（可选，但建议写，例如&quot;完成可研评审，更新 3 条任务&quot;）；</li>
-<li>点&quot;下载&quot;，得到 <code>data.js</code>；</li>
+<li>管理工具条 → “发布”；</li>
+<li>填写“发布说明”（可选，但建议写，例如“完成可研评审，更新 3 条任务”）；</li>
+<li>点“下载”，得到 <code>data.js</code>；</li>
 <li>替换线上文件：<ul>
 <li><strong>GitHub Pages</strong>：仓库 → 根目录 <code>data.js</code> → 编辑/上传 → Commit；</li>
 <li><strong>云服务器</strong>：用 SFTP/控制台上传覆盖；</li>
 <li><strong>共享盘/同步盘</strong>：直接替换同名文件；</li>
 </ul>
 </li>
-<li>回到页面，点 <strong>&quot;标记为已发布&quot;</strong>，清除本机草稿；</li>
+<li>回到页面，点 <strong>“标记为已发布”</strong>，清除本机草稿；</li>
 <li>让团队刷新页面（GitHub Pages 可能需要 1–2 分钟）。</li>
 </ol>
 <blockquote>
-<p>下载后先不要急着点&quot;标记为已发布&quot;——确认线上文件已经替换成功再点。否则本地草稿被清除，但线上还是旧数据。</p>
+<p>下载后先不要急着点“标记为已发布”——确认线上文件已经替换成功再点。否则本地草稿被清除，但线上还是旧数据。</p>
+<p>手动下载是整份文件覆盖，多人同时维护时优先使用“合并发布”。</p>
 </blockquote>
-<h3 id="73-github-一键发布">7.3 GitHub 一键发布</h3>
-<p>适合已经部署在 GitHub Pages、并且愿意配置令牌的场景。</p>
+<h3 id="73-github-合并发布超管与部门管理员">7.3 GitHub 合并发布（超管与部门管理员）</h3>
+<p>适合已经部署在 GitHub Pages、并且愿意配置令牌的场景。发布时会先读取线上最新 <code>data.js</code>，再与本地基线做字段级合并，避免覆盖别人刚发布的改动。</p>
 <p><strong>一次性配置：</strong></p>
 <ol>
 <li>打开 <a href="https://github.com/settings/tokens?type=beta">https://github.com/settings/tokens?type=beta</a>；</li>
 <li>创建 fine-grained token：<ul>
-<li>Repository access：只选 <code>schedule-monitor</code>；</li>
+<li>Repository access：只选 <code>customSchedule</code>；</li>
 <li>Permissions → Contents：<code>Read and write</code>；</li>
 <li>建议 90 天有效期；</li>
 </ul>
 </li>
-<li>管理端 → 设置 → GitHub 一键发布：<ul>
-<li>Owner：GitHub 用户名</li>
-<li>Repository：<code>customSchedule</code></li>
-<li>Branch：<code>main</code></li>
-<li>File path：<code>data.js</code></li>
-<li>Token：粘贴</li>
-<li>保存发布设置。</li>
+<li>配置入口：<ul>
+<li>超管：管理端 → 设置 → GitHub 合并发布；</li>
+<li>部门管理员：管理端 → 发布 → 展开“修改发布设置”/“填写发布设置”；</li>
+<li>填写 Owner、Repository、Branch、File path、Token，保存。</li>
 </ul>
 </li>
 </ol>
@@ -814,21 +869,30 @@
 <ol>
 <li>管理工具条 → 发布；</li>
 <li>填写发布说明；</li>
-<li>点&quot;一键发布&quot;；</li>
-<li>看到&quot;已发布到 GitHub&quot;后，约 1 分钟 Pages 更新。</li>
+<li>点“合并发布”；</li>
+<li>看到“已合并发布 N 项改动”后，约 1 分钟 Pages 更新；</li>
+<li>如果提示冲突，弹窗会列出保留线上值的任务/字段；本地冲突值仍保留在草稿，确认后再次点“合并发布”即可把自己的值覆盖上去。</li>
 </ol>
+<p><strong>合并范围：</strong></p>
+<ul>
+<li>超管：全部任务 + 全局阶段顺序；</li>
+<li>部门管理员：本部门单部门任务的增、删、改；</li>
+<li>线上已删除、已变成多部门、已不属于本部门的任务，本地修改不会发布，会列为冲突。</li>
+</ul>
 <p><strong>令牌安全：</strong></p>
 <ul>
 <li>只保存在当前浏览器 localStorage；</li>
 <li>不会写入 <code>data.js</code>，不会进入仓库；</li>
 <li>换电脑/清缓存后需要重新填写；</li>
-<li>不要截图或发到群里。</li>
+<li>不要截图或发到群里；</li>
+<li>如果多个管理员共用同一 token，请只发给确实需要发布的人，并定期轮换。</li>
 </ul>
 <h3 id="74-发布后检查清单">7.4 发布后检查清单</h3>
 <ul>
-<li><input disabled="" type="checkbox"> 页面&quot;数据更新于&quot;时间已变化；</li>
+<li><input disabled="" type="checkbox"> 页面“数据更新于”时间已变化；</li>
 <li><input disabled="" type="checkbox"> 版本号 +1；</li>
 <li><input disabled="" type="checkbox"> 关键任务的进度/日期正确；</li>
+<li><input disabled="" type="checkbox"> 如果弹窗提示冲突，已确认冲突清单并决定是否再次发布覆盖；</li>
 <li><input disabled="" type="checkbox"> 团队任意一人刷新后能看到；</li>
 <li><input disabled="" type="checkbox"> 把本次 <code>data.js</code> 按日期备份（例如 <code>backup/data-2026-11-21.js</code>）。</li>
 </ul>
@@ -839,7 +903,10 @@
 <li>需要回滚时，用之前备份的 <code>data.js</code> 覆盖线上文件，然后刷新。</li>
 </ul>
 <hr>
-<h2 id="8-管理员设置">8. 管理员设置</h2>
+<h2 id="8-超管设置">8. 超管设置</h2>
+<blockquote>
+<p>部门管理员没有“设置”入口；以下内容仅超管可用。</p>
+</blockquote>
 <h3 id="81-项目信息">8.1 项目信息</h3>
 <p>项目标题统一由根目录 <code>title.js</code> 管理，页面设置中只读：</p>
 <ol>
@@ -849,16 +916,16 @@
 </ol>
 <p>标题会同步用于页头、浏览器标签和发布后的 <code>data.js</code>；不需要在管理设置里修改。</p>
 <h3 id="82-阶段管理">8.2 阶段管理</h3>
-<p>见 5.7。重命名会同步任务；删除有任务的阶段会提示迁移到&quot;未分类&quot;。</p>
+<p>见 5.7。重命名会同步任务；删除有任务的阶段会提示迁移到“未分类”。</p>
 <h3 id="83-github-发布设置">8.3 GitHub 发布设置</h3>
 <p><img src="images/11b-settings-security.png" alt="设置-GitHub 与口令"></p>
-<p><em>图 13：设置中的 GitHub 与口令。③ GitHub 一键发布　④ 修改管理员口令</em></p>
-<p>见 7.3。修改后点&quot;保存发布设置&quot;。</p>
-<h3 id="84-修改管理员口令">8.4 修改管理员口令</h3>
+<p><em>图 13：设置中的 GitHub 与口令。③ GitHub 合并发布　④ 修改管理员口令</em></p>
+<p>见 7.3。修改后点“保存发布设置”。部门管理员的发布设置入口在“发布”弹窗内，不在设置里。</p>
+<h3 id="84-修改超管口令">8.4 修改超管口令</h3>
 <ol>
 <li>设置 → 修改管理员口令；</li>
 <li>输入新口令（至少 8 位）并确认；</li>
-<li>点&quot;生成哈希&quot;；</li>
+<li>点“生成哈希”；</li>
 <li>复制生成的 SHA-256 哈希；</li>
 <li>打开 <code>config.js</code>，把 <code>passwordHash</code> 替换为新哈希；</li>
 <li>重新发布 <code>config.js</code>（推送到仓库/上传服务器）；</li>
@@ -866,6 +933,7 @@
 </ol>
 <blockquote>
 <p><strong>建议</strong>：正式公开部署前更换一次口令。当前页面是纯静态的，口令哈希会随 <code>config.js</code> 公开；它只能防误操作，不能当真正的安全认证。</p>
+<p>部门管理员口令不在这里修改，而是在 <code>config.js</code> 的 <code>deptAdmin.accounts</code> 中维护部门与缩写；修改后重新发布 <code>config.js</code>。</p>
 </blockquote>
 <h3 id="85-丢弃草稿-恢复线上数据">8.5 丢弃草稿 / 恢复线上数据</h3>
 <p>设置 → 数据 → &quot;丢弃草稿并恢复线上数据&quot;。</p>
@@ -896,10 +964,10 @@
 A：保存只进入本机草稿。需要&quot;发布&quot;并替换线上 <code>data.js</code>，团队刷新后才能看到。</p>
 <p><strong>Q2：刷新后我的修改没了？</strong>
 A：草稿保存在当前浏览器。换浏览器、换设备、清缓存会丢失。请及时发布。</p>
-<p><strong>Q3：看不到&quot;管理&quot;入口？</strong>
-A：在网址后加 <code>?admin=1</code>；或连续点击页头 logo/标题 5 次。普通视图默认隐藏入口。</p>
+<p><strong>Q3：看不到“管理”入口？</strong>
+A：超管在网址后加 <code>?admin=1</code>；部门管理员加 <code>?admin=2</code>；或连续点击页头 logo/标题 5 次打开超管登录。普通视图默认隐藏入口。</p>
 <p><strong>Q4：忘记管理员口令怎么办？</strong>
-A：需要能修改 <code>config.js</code> 的人操作：</p>
+A：超管口令需要能修改 <code>config.js</code> 的人操作：</p>
 <ol>
 <li>用任意 SHA-256 工具生成新口令哈希，例如终端：
 <code>printf &#39;%s&#39; &#39;新口令&#39; | shasum -a 256</code></li>
@@ -907,6 +975,9 @@ A：需要能修改 <code>config.js</code> 的人操作：</p>
 <li>重新发布 <code>config.js</code>。
 （页面内的哈希生成器需要先登录，忘密码时用不了。）</li>
 </ol>
+<p>部门管理员口令不由页面修改，格式固定为“部门缩写@202704”；如果忘记，按 <code>config.js</code> 的 <code>deptAdmin.accounts</code> 中找到对应部门的 <code>code</code>，拼上 <code>@202704</code> 即可。若部门缩写配错，修改 <code>config.js</code> 后重新发布。</p>
+<p><strong>Q4.1：部门管理员为什么改不了某条任务？</strong>
+A：部门管理员只能编辑“责任部门有且仅有本部门”的任务。多部门任务、无部门任务、表外部门任务只有超管能编辑。详情底部会显示具体原因。</p>
 <p><strong>Q5：导入 Excel 没反应/提示没有有效任务？</strong>
 A：检查：</p>
 <ul>
@@ -1044,7 +1115,7 @@ A：可以；在任务编辑器里多选，Excel 里用顿号分隔。甘特列�
 <li><input disabled="" type="checkbox"> 准备一份测试数据/测试目录，避免培训时污染正式数据；</li>
 <li><input disabled="" type="checkbox"> 投屏分辨率足够看清甘特图；</li>
 <li><input disabled="" type="checkbox"> 准备一份当前 <code>data.js</code> 备份；</li>
-<li><input disabled="" type="checkbox"> 如果演示 GitHub 一键发布，提前配置测试 token；</li>
+<li><input disabled="" type="checkbox"> 如果演示 GitHub 合并发布，提前配置测试 token；</li>
 <li><input disabled="" type="checkbox"> 提醒学员不要在现场修改正式进度。</li>
 </ul>
 <h3 id="106-培训后跟进">10.6 培训后跟进</h3>
@@ -1130,8 +1201,12 @@ A：可以；在任务编辑器里多选，Excel 里用顿号分隔。甘特列�
 <td>双击 <code>index.html</code>，或 <code>http://127.0.0.1:8765/</code></td>
 </tr>
 <tr>
-<td>管理员入口</td>
+<td>超管入口</td>
 <td>看板地址后加 <code>?admin=1</code></td>
+</tr>
+<tr>
+<td>部门管理员入口</td>
+<td>看板地址后加 <code>?admin=2</code></td>
 </tr>
 <tr>
 <td>带筛选分享</td>
@@ -1275,7 +1350,7 @@ A：可以；在任务编辑器里多选，Excel 里用顿号分隔。甘特列�
 <li>新增/改名/删除：直接编辑文件里的数组，提交/推送后刷新页面；</li>
 <li>设置 → 部门表/责任人表 可以只读查看表内/表外值和使用次数；</li>
 <li>点&quot;复制完整列表&quot;或&quot;复制表外值&quot;，把生成的 JS 数组粘贴回文件；</li>
-<li>表外值会随任务保存在 <code>data.js</code>，一键发布会带上，但不会自动进入候选文件。</li>
+<li>表外值会随任务保存在 <code>data.js</code>，合并发布会带上，但不会自动进入候选文件。</li>
 </ul>
 <h3 id="134-责任人显示与筛选">13.4 责任人显示与筛选</h3>
 <ul>
@@ -1306,10 +1381,10 @@ A：可以；在任务编辑器里多选，Excel 里用顿号分隔。甘特列�
 </ul>
 <h3 id="137-发布注意">13.7 发布注意</h3>
 <ul>
-<li>一键发布仍然<strong>只提交 <code>data.js</code></strong>；</li>
+<li>合并发布仍然<strong>只提交 <code>data.js</code></strong>；</li>
 <li><code>title.js</code> / <code>departments.js</code> / <code>persons.js</code> 修改后需要单独提交/推送；</li>
-<li>表外值在 <code>data.js</code> 里，一键发布会带上，但要成为正式候选仍需补进文件；</li>
-<li>口令哈希在 <code>config.js</code>，也不在一键发布范围内。</li>
+<li>表外值在 <code>data.js</code> 里，合并发布会带上，但要成为正式候选仍需补进文件；</li>
+<li>口令哈希在 <code>config.js</code>，也不在合并发布范围内。</li>
 </ul>
 <h3 id="138-项目标题">13.8 项目标题</h3>
 <ul>

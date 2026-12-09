@@ -642,6 +642,7 @@ a { color: var(--accent); }
   letter-spacing: .03em;
 }
 .admin-pill .dot { background: #5EEAD4; width: 6px; height: 6px; }
+.admin-pill.dept { background: #0E7490; }
 .dirty-dot {
   width: 6px; height: 6px;
   border-radius: 50%;
@@ -1462,6 +1463,20 @@ a { color: var(--accent); }
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--line-soft);
+}
+
+.detail-readonly {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 18px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 /* ---------- Modal ---------- */

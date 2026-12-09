@@ -67,7 +67,25 @@
       console.warn('[customSchedule] data warnings:', normalized.warnings);
     }
 
-    state.admin = CS.hasAdminSession();
+    var session = CS.getAdminSession();
+    if (session && session.role === 'dept' && !CS.getDeptAccountByDept(session.dept)) {
+      CS.setAdminSession(false);
+      session = null;
+    }
+
+    var deptCfg = CS.getDeptAdminConfig();
+    if (deptCfg.accounts.length) {
+      var deptInfo = CS.getDeptAccounts();
+      if (!deptInfo.valid) {
+        console.warn('[customSchedule] 部门管理员配置有误：', deptInfo.problems);
+      }
+    }
+
+    state.admin = !!session;
+    state.role = session ? session.role : null;
+    state.dept = session && session.role === 'dept' ? session.dept : null;
+    state.base = CS.clone(state.published);
+
     if (state.admin) CS.loadDraftForAdmin();
     else state.data = CS.clone(state.published);
 
@@ -98,13 +116,18 @@
       brandTimer = setTimeout(function () { brandClicks = 0; }, 1600);
       if (brandClicks >= (CS.CFG.admin.clickCount || 5)) {
         brandClicks = 0;
-        if (state.admin) CS.openSettings();
-        else CS.openLogin();
+        if (state.admin) {
+          if (CS.isSuperAdmin()) CS.openSettings();
+          else CS.toast('部门管理员请使用上方的管理栏');
+        } else {
+          CS.openLogin();
+        }
       }
     });
 
     refs.adminHint.addEventListener('click', function () {
       if (state.admin) CS.logout();
+      else if (state.loginMode === 'dept') CS.openDeptLogin();
       else CS.openLogin();
     });
 

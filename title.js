@@ -6,7 +6,7 @@
  *
  * 注意：不要在这里写 HTML；支持纯文本。
  */
-window.PROJECT_TITLE = '深地科学与人工智能中试基地建设任务分解表';
+window.PROJECT_TITLE = '深地科学与人工智能应用中试基地建设工作进度图';
 
 // 让浏览器标签尽早显示项目标题（页面渲染后还会再同步一次）。
 if (typeof document !== 'undefined' && window.PROJECT_TITLE) {

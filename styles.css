@@ -200,13 +200,6 @@ a { color: var(--accent); }
   padding: 22px 28px 36px;
 }
 
-.app-footer {
-  margin-top: 22px;
-  color: var(--muted-2);
-  font-size: 11.5px;
-  text-align: center;
-}
-
 /* ---------- KPI ---------- */
 
 .kpi-grid {
@@ -2431,7 +2424,7 @@ body.overlay-open .toast { bottom: 150px; }
   .brand-logo { width: 38px; height: 38px; box-shadow: none; border: 1px solid var(--line); }
   .brand h1 { font-size: 16px; color: var(--ink); }
   .updated { color: var(--muted); display: block; }
-  .admin-hint, .toolbar, .admin-bar, .draft-banner, .app-footer,
+  .admin-hint, .toolbar, .admin-bar, .draft-banner,
   .search, .filter-buttons, .segmented, .btn, .icon-btn,
   .drawer, .drawer-backdrop, .modal, .modal-backdrop, .toast, .tooltip,
   .today-pill, .card-edit { display: none !important; }

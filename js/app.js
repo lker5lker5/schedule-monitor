@@ -13,7 +13,7 @@
       'appHeader', 'brand', 'brandLogoWrap', 'brandLogo', 'brandTitle',
       'updatedAt', 'adminHint', 'kpiGrid', 'toolbar', 'searchInput',
       'searchClear', 'filterButtons', 'toolbarRight', 'adminBar', 'board',
-      'footerNote', 'drawerBackdrop', 'taskDrawer', 'modalBackdrop', 'modal',
+      'drawerBackdrop', 'taskDrawer', 'modalBackdrop', 'modal',
       'tooltip', 'toast'
     ];
     ids.forEach(function (id) {

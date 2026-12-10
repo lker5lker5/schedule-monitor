@@ -41,9 +41,6 @@
         ? '退出管理'
         : (state.loginMode === 'dept' ? '部门管理' : '管理');
     }
-
-    CS.refs.footerNote.textContent = '静态页面 · 数据由管理员发布后更新' +
-      (meta.publishNote ? ' · ' + meta.publishNote : '');
   };
 
   function kpiCard(iconName, label, valueNode, subNode, extraNode, tone) {

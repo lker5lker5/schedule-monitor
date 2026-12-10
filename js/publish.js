@@ -1,5 +1,5 @@
 /* ============================================================
- * customSchedule — Excel import/export and publishing
+ * schedule-monitor — Excel import/export and publishing
  * ============================================================ */
 (function () {
   'use strict';
@@ -379,7 +379,7 @@
   function ghSettingsForm(onSaved) {
     var gh = CS.getGhSettings();
     var owner = h('input', { type: 'text', value: gh.owner, placeholder: 'GitHub 用户名' });
-    var repo = h('input', { type: 'text', value: gh.repo, placeholder: 'customSchedule' });
+    var repo = h('input', { type: 'text', value: gh.repo, placeholder: 'schedule-monitor' });
     var branch = h('input', { type: 'text', value: gh.branch, placeholder: 'main' });
     var path = h('input', { type: 'text', value: gh.path, placeholder: 'data.js' });
     var token = h('input', { type: 'password', value: gh.token, placeholder: 'github_pat_...', autocomplete: 'off' });
@@ -398,7 +398,7 @@
           onclick: function () {
             CS.saveGhSettings({
               owner: owner.value.trim(),
-              repo: repo.value.trim() || 'customSchedule',
+              repo: repo.value.trim() || 'schedule-monitor',
               branch: branch.value.trim() || 'main',
               path: path.value.trim() || 'data.js',
               token: token.value.trim()
@@ -587,7 +587,7 @@
 
   function githubApi(settings) {
     var owner = encodeURIComponent(settings.owner);
-    var repo = encodeURIComponent(settings.repo || 'customSchedule');
+    var repo = encodeURIComponent(settings.repo || 'schedule-monitor');
     var path = (settings.path || 'data.js').split('/').map(encodeURIComponent).join('/');
     return 'https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + path;
   }

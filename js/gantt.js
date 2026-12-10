@@ -1,5 +1,5 @@
 /* ============================================================
- * customSchedule — Gantt and card rendering
+ * schedule-monitor — Gantt and card rendering
  * ============================================================ */
 (function () {
   'use strict';

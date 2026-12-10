@@ -1,5 +1,5 @@
 /* ============================================================
- * customSchedule — boot and global events
+ * schedule-monitor — boot and global events
  * ============================================================ */
 (function () {
   'use strict';
@@ -64,7 +64,7 @@
     state.data = CS.clone(state.published);
 
     if (normalized.warnings.length) {
-      console.warn('[customSchedule] data warnings:', normalized.warnings);
+      console.warn('[schedule-monitor] data warnings:', normalized.warnings);
     }
 
     var session = CS.getAdminSession();
@@ -77,7 +77,7 @@
     if (deptCfg.accounts.length) {
       var deptInfo = CS.getDeptAccounts();
       if (!deptInfo.valid) {
-        console.warn('[customSchedule] 部门管理员配置有误：', deptInfo.problems);
+        console.warn('[schedule-monitor] 部门管理员配置有误：', deptInfo.problems);
       }
     }
 
@@ -98,7 +98,7 @@
       CS.toast('检测到基于旧版本的草稿，请核对后再发布', 'err');
     }
 
-    console.info('[customSchedule] ready — ' + state.data.tasks.length + ' tasks, v' + state.data.meta.version);
+    console.info('[schedule-monitor] ready — ' + state.data.tasks.length + ' tasks, v' + state.data.meta.version);
   };
 
   function bindEvents() {

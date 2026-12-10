@@ -1,5 +1,5 @@
 /* ============================================================
- * customSchedule — searchable multi-select picker
+ * schedule-monitor — searchable multi-select picker
  * Used by the task editor for departments and responsible people.
  * ============================================================ */
 (function () {

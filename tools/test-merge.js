@@ -1,5 +1,5 @@
 /*
- * customSchedule — 多管理员差异合并单元测试
+ * schedule-monitor — 多管理员差异合并单元测试
  *
  * 运行：
  *   node tools/test-merge.js

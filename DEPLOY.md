@@ -8,7 +8,7 @@
 
 ### 1. 创建仓库
 
-- 在 GitHub 创建 **public** 仓库，例如 `customSchedule`。
+- 在 GitHub 创建 **public** 仓库，例如 `schedule-monitor`。
 - 免费版 GitHub Pages 要求仓库公开。
 - 不建议使用容易猜到的仓库名；页面同时有 `noindex` 与 `robots.txt`，但这不是访问控制。
 
@@ -19,7 +19,7 @@ git init
 git add .
 git commit -m "init project schedule board"
 git branch -M main
-git remote add origin https://github.com/<用户名>/customSchedule.git
+git remote add origin https://github.com/<用户名>/schedule-monitor.git
 git push -u origin main
 ```
 
@@ -35,7 +35,7 @@ git push -u origin main
 等待 1–2 分钟，访问：
 
 ```
-https://<用户名>.github.io/customSchedule/
+https://<用户名>.github.io/schedule-monitor/
 ```
 
 ### 4. 更新数据
@@ -54,14 +54,14 @@ https://<用户名>.github.io/customSchedule/
 1. 创建 fine-grained token：
    - 打开 <https://github.com/settings/tokens?type=beta>
    - Token name 任意；Expiration 建议 90 天；
-   - Repository access：Only select repositories → 选择 `customSchedule`；
+   - Repository access：Only select repositories → 选择 `schedule-monitor`；
    - Permissions → Repository permissions → Contents：`Read and write`；
    - 生成并复制 token。
 2. 配置发布设置：
    - 超管：管理端 → 设置 → GitHub 合并发布；
    - 部门管理员：管理端 → 发布 → 展开“修改发布设置”/“填写发布设置”；
    - Owner：你的 GitHub 用户名
-   - Repository：`customSchedule`
+   - Repository：`schedule-monitor`
    - Branch：`main`
    - File path：`data.js`
    - Token：粘贴
@@ -114,7 +114,7 @@ https://<用户名>.github.io/customSchedule/
 把整个目录上传到服务器，例如：
 
 ```
-/var/www/customSchedule/
+/var/www/schedule-monitor/
 ├─ index.html
 ├─ title.js
 ├─ data.js
@@ -127,9 +127,9 @@ https://<用户名>.github.io/customSchedule/
 确保 nginx 运行用户可以读取：
 
 ```bash
-sudo chown -R www-data:www-data /var/www/customSchedule
-sudo find /var/www/customSchedule -type d -exec chmod 755 {} \;
-sudo find /var/www/customSchedule -type f -exec chmod 644 {} \;
+sudo chown -R www-data:www-data /var/www/schedule-monitor
+sudo find /var/www/schedule-monitor -type d -exec chmod 755 {} \;
+sudo find /var/www/schedule-monitor -type f -exec chmod 644 {} \;
 ```
 
 ### 2. nginx 配置
@@ -139,7 +139,7 @@ server {
     listen 80;
     server_name schedule.example.com;
 
-    root /var/www/customSchedule;
+    root /var/www/schedule-monitor;
     index index.html;
 
     location / {
@@ -170,7 +170,7 @@ sudo systemctl reload nginx
 
 适合不联网、团队在同一共享目录的场景。
 
-1. 把整个目录放到共享盘，例如 `\\server\share\customSchedule\`。
+1. 把整个目录放到共享盘，例如 `\\server\share\schedule-monitor\`。
 2. 团队成员双击 `index.html` 打开。
 3. 管理员发布 `data.js` 后，替换共享盘里的同名文件；同步盘会自动分发。
 
@@ -200,7 +200,7 @@ sudo systemctl reload nginx
 `data.js` 形如：
 
 ```js
-/* customSchedule data — generated 2026-11-20T15:50:50.954Z */
+/* schedule-monitor data — generated 2026-11-20T15:50:50.954Z */
 window.PROJECT_DATA = {
   "meta": {
     "projectId": "deep-earth-ai-pilot",

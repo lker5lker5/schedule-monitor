@@ -1,5 +1,5 @@
 /*
- * customSchedule — shared Excel/JSON parsing helpers.
+ * schedule-monitor — shared Excel/JSON parsing helpers.
  * UMD module: usable from the browser (window.ScheduleParser) and Node (require).
  */
 (function (root, factory) {
@@ -469,7 +469,7 @@
     var json = JSON.stringify(project, null, 2)
       .replace(/[\u2028]/g, '\\u2028')
       .replace(/[\u2029]/g, '\\u2029');
-    return '/* customSchedule data — generated ' + new Date().toISOString() + ' */\n' +
+    return '/* schedule-monitor data — generated ' + new Date().toISOString() + ' */\n' +
       'window.PROJECT_DATA = ' + json + ';\n';
   }
 

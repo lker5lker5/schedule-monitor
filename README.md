@@ -1,4 +1,4 @@
-# customSchedule — 项目进度甘特看板
+# schedule-monitor — 项目进度甘特看板
 
 一个**纯静态**的项目进度看板：团队打开网页即可查看整体进度、阶段、责任部门、责任人、逾期风险；超管可登录后调整全部任务、导入/导出 Excel 并发布更新，各部门管理员可登录后只编辑本部门的单部门任务。发布采用差异合并，多个管理员先后发布时不会互相覆盖。
 
@@ -48,8 +48,8 @@ python3 -m http.server 8765
 
 - 会话保存在 `sessionStorage`，关闭标签页失效；超管与部门管理员使用不同角色标识。
 - 未发布草稿保存在本机 `localStorage`：
-  - 超管：`customSchedule:draft:<projectId>`
-  - 部门管理员：`customSchedule:draft:<projectId>:dept:<部门>`
+  - 超管：`schedule-monitor:draft:<projectId>`
+  - 部门管理员：`schedule-monitor:draft:<projectId>:dept:<部门>`
 - 同一浏览器上，超管和不同部门管理员的草稿互不覆盖。
 
 > **安全边界**：纯前端口令只能防止误操作，不能防止懂技术的人绕过。部门口令是可推导格式，能查看源码的人可以算出全部部门口令。真正的控制点是“谁有权替换线上 `data.js` / 谁持有 GitHub 发布令牌”。如果部门之间需要真正的权限隔离，必须上后端或仓库权限。
@@ -133,10 +133,10 @@ index.html 读取 window.PROJECT_DATA 渲染
 
 ## 发布到 GitHub Pages
 
-1. 在 GitHub 创建 **public** 仓库，例如 `customSchedule`。
+1. 在 GitHub 创建 **public** 仓库，例如 `schedule-monitor`。
 2. 把本目录所有文件推到 `main` 分支。
 3. 仓库 Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/ (root)`。
-4. 访问 `https://<你的用户名>.github.io/customSchedule/`。
+4. 访问 `https://<你的用户名>.github.io/schedule-monitor/`。
 
 更新数据：
 
@@ -182,7 +182,7 @@ node tools/test-merge.js
 ## 文件结构
 
 ```
-customSchedule/
+schedule-monitor/
 ├─ index.html
 ├─ styles.css
 ├─ title.js         项目标题（唯一来源，换项目只改这里）

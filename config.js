@@ -1,5 +1,5 @@
 /*
- * customSchedule — 站点配置
+ * schedule-monitor — 站点配置
  *
  * 超管口令只保存 SHA-256 哈希，不保存明文。
  * 修改超管口令：页面进入管理模式 → 设置 → 修改口令 → 生成哈希，
@@ -66,7 +66,7 @@ window.APP_CONFIG = {
 
   github: {
     owner: '',
-    repo: 'customSchedule',
+    repo: 'schedule-monitor',
     branch: 'main',
     path: 'data.js'
   },

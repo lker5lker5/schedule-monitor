@@ -1,5 +1,5 @@
 /* ============================================================
- * customSchedule — admin mode, task editor, settings
+ * schedule-monitor — admin mode, task editor, settings
  * ============================================================ */
 (function () {
   'use strict';
@@ -785,7 +785,7 @@
             onclick: function () {
               CS.saveGhSettings({
                 owner: ghOwner.value.trim(),
-                repo: ghRepo.value.trim() || 'customSchedule',
+                repo: ghRepo.value.trim() || 'schedule-monitor',
                 branch: ghBranch.value.trim() || 'main',
                 path: ghPath.value.trim() || 'data.js',
                 token: ghToken.value.trim()

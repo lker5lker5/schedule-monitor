@@ -6,7 +6,7 @@
 | 日期 | 2026-12-09 |
 | 状态 | 已确认，进入实现 |
 | 产品形态 | 纯静态单页应用，无后端、无构建步骤 |
-| 代码仓库 | `customSchedule` |
+| 代码仓库 | `schedule-monitor` |
 
 ---
 
@@ -334,8 +334,8 @@ KPI 区：整体完成率 / 任务状态 / 风险提示 / 计划周期
 - 管理员每次修改后自动写入 `localStorage`（防抖 300ms）。
 - 草稿包含：项目 ID、角色、部门、基于的线上版本、基线快照 `base`、保存时间、完整数据。
 - 草稿 key：
-  - 超管：`customSchedule:draft:<projectId>`
-  - 部门管理员：`customSchedule:draft:<projectId>:dept:<部门>`
+  - 超管：`schedule-monitor:draft:<projectId>`
+  - 部门管理员：`schedule-monitor:draft:<projectId>:dept:<部门>`
 - 下次登录时若存在草稿：
   - 默认加载草稿，并显示“正在编辑未发布草稿”；
   - 若线上版本已变化，提示草稿基于旧版本；
@@ -411,7 +411,7 @@ KPI 区：整体完成率 / 任务状态 / 风险提示 / 计划周期
 - 发布文件内容：
 
 ```js
-/* customSchedule data — generated 2026-11-20T23:50:00+08:00 */
+/* schedule-monitor data — generated 2026-11-20T23:50:00+08:00 */
 window.PROJECT_DATA = { ... };
 ```
 
@@ -424,7 +424,7 @@ window.PROJECT_DATA = { ... };
 ### 10.3 方式 B：GitHub 差异合并发布
 
 - 超管在设置中、部门管理员在“发布”弹窗中填写：
-  - `owner`（GitHub 用户名）、`repo`（默认 `customSchedule`）、`branch`（默认 `main`）、`path`（默认 `data.js`）；
+  - `owner`（GitHub 用户名）、`repo`（默认 `schedule-monitor`）、`branch`（默认 `main`）、`path`（默认 `data.js`）；
   - GitHub **fine-grained token**，权限仅 `Contents: Read and write`，设置有效期。
 - 发布时：
   1. `GET /repos/{owner}/{repo}/contents/{path}?ref={branch}` 获取当前文件 SHA 与内容；
@@ -488,7 +488,7 @@ window.PROJECT_DATA = { ... };
 ### 12.1 文件结构
 
 ```
-customSchedule/
+schedule-monitor/
 ├─ index.html
 ├─ styles.css
 ├─ title.js

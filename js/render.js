@@ -1,5 +1,5 @@
 /* ============================================================
- * customSchedule — page rendering
+ * schedule-monitor — page rendering
  * ============================================================ */
 (function () {
   'use strict';

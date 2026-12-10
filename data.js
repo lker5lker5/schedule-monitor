@@ -1,8 +1,8 @@
-/* customSchedule data — generated 2026-12-09T09:15:52.491Z */
+/* schedule-monitor data — generated 2026-12-09T09:15:52.491Z */
 window.PROJECT_DATA = {
   "meta": {
     "projectId": "deep-earth-ai-pilot",
-    "title": "深地科学与人工智能中试基地建设任务分解表",
+    "title": "深地科学与人工智能应用中试基地建设工作进度图",
     "logo": "assets/logo.jpg",
     "updatedAt": "2026-12-09T09:15:52.491Z",
     "version": 6,

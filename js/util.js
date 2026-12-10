@@ -1,5 +1,5 @@
 /* ============================================================
- * customSchedule — shared utilities
+ * schedule-monitor — shared utilities
  * ============================================================ */
 (function () {
   'use strict';
@@ -55,10 +55,10 @@
   ];
 
   CS.STORAGE = {
-    draft: 'customSchedule:draft:',
-    github: 'customSchedule:github',
-    session: 'customSchedule:adminSession',
-    collapsed: 'customSchedule:collapsed:'
+    draft: 'schedule-monitor:draft:',
+    github: 'schedule-monitor:github',
+    session: 'schedule-monitor:adminSession',
+    collapsed: 'schedule-monitor:collapsed:'
   };
 
   CS.state = {
@@ -862,7 +862,7 @@
     }
     return {
       owner: stored.owner || defaults.owner || '',
-      repo: stored.repo || defaults.repo || 'customSchedule',
+      repo: stored.repo || defaults.repo || 'schedule-monitor',
       branch: stored.branch || defaults.branch || 'main',
       path: stored.path || defaults.path || 'data.js',
       token: stored.token || ''
@@ -907,7 +907,7 @@
     });
     res.project.meta.title = CS.TITLE;
     CS.state.data = res.project;
-    if (res.warnings.length) console.warn('[customSchedule] data warnings:', res.warnings);
+    if (res.warnings.length) console.warn('[schedule-monitor] data warnings:', res.warnings);
     return res.warnings;
   };
 

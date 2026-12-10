@@ -1,5 +1,5 @@
 /* ============================================================
- * customSchedule — multi-admin merge publishing
+ * schedule-monitor — multi-admin merge publishing
  *
  * 纯静态站点没有服务端合并。多个管理员先后发布时，如果直接
  * 覆盖整份 data.js，后发布的人会把别人刚发布的改动冲掉。

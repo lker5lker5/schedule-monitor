@@ -1,11 +1,11 @@
-/* schedule-monitor data — generated 2026-12-16T01:25:26.051Z */
+/* schedule-monitor data — generated 2026-12-16T08:00:20.986Z */
 window.PROJECT_DATA = {
   "meta": {
     "projectId": "deep-earth-ai-pilot",
     "title": "深地科学与人工智能应用中试基地建设工作进度图",
     "logo": "assets/logo.jpg",
-    "updatedAt": "2026-12-16T01:25:26.051Z",
-    "version": 10,
+    "updatedAt": "2026-12-16T08:00:20.986Z",
+    "version": 11,
     "publishNote": "从 Excel 初始导入",
     "phaseOrder": [
       "项目管理流程",
@@ -123,10 +123,13 @@ window.PROJECT_DATA = {
         "钱塘科技公司",
         "院数字化工作专班"
       ],
-      "owners": [],
+      "owners": [
+        "黄l",
+        "杨jr"
+      ],
       "start": "2026-12-12",
       "end": "2026-12-14",
-      "progress": 0,
+      "progress": 25,
       "phase": "项目管理流程",
       "note": ""
     },

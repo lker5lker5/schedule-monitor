@@ -1,11 +1,11 @@
-/* schedule-monitor data — generated 2026-12-15T06:02:36.849Z */
+/* schedule-monitor data — generated 2026-12-16T01:20:33.307Z */
 window.PROJECT_DATA = {
   "meta": {
     "projectId": "deep-earth-ai-pilot",
     "title": "深地科学与人工智能应用中试基地建设工作进度图",
     "logo": "assets/logo.jpg",
-    "updatedAt": "2026-12-15T06:02:36.849Z",
-    "version": 8,
+    "updatedAt": "2026-12-16T01:20:33.307Z",
+    "version": 9,
     "publishNote": "从 Excel 初始导入",
     "phaseOrder": [
       "项目管理流程",
@@ -159,12 +159,18 @@ window.PROJECT_DATA = {
         "地灾防治所",
         "城市所"
       ],
-      "owners": [],
+      "owners": [
+        "卢ke",
+        "黄l",
+        "汪yf",
+        "冯f",
+        "杜y"
+      ],
       "start": "2026-12-14",
       "end": "2026-12-21",
-      "progress": 0,
+      "progress": 25,
       "phase": "项目管理流程",
-      "note": "12月21日发布采购公告"
+      "note": "截至12.16，组织初步设计编制"
     },
     {
       "id": "t_10",
